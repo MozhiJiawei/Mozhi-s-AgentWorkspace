@@ -26,24 +26,24 @@
     ]
   },
   {
-    "text": "hw-ppt-gen-html",
+    "text": "html-report-gen",
     "collapsed": true,
     "items": [
       {
         "text": "能力展示",
-        "link": "/skills/hw-ppt-gen-html/reference"
+        "link": "/skills/html-report-gen/reference"
       },
       {
         "text": "使用方式",
-        "link": "/skills/hw-ppt-gen-html/usage"
+        "link": "/skills/html-report-gen/usage"
       },
       {
         "text": "依赖说明",
-        "link": "/skills/hw-ppt-gen-html/dependencies"
+        "link": "/skills/html-report-gen/dependencies"
       },
       {
         "text": "架构概览",
-        "link": "/skills/hw-ppt-gen-html/"
+        "link": "/skills/html-report-gen/"
       }
     ]
   },

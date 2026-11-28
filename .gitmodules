@@ -16,12 +16,12 @@
 [submodule "skills/web-article-capture"]
 	path = skills/web-article-capture
 	url = https://github.com/MozhiJiawei/web-article-capture.git
-[submodule "skills/hw-ppt-gen-html"]
-	path = skills/hw-ppt-gen-html
-	url = https://github.com/MozhiJiawei/hw-ppt-gen-html.git
 [submodule "skills/aurora-tun-bypass"]
 	path = skills/aurora-tun-bypass
 	url = https://github.com/MozhiJiawei/aurora-tun-bypass.git
 [submodule "skills/create-single-page-tech-report"]
 	path = skills/create-single-page-tech-report
 	url = https://github.com/Real-UtopiaNo/create-single-page-tech-report.git
+[submodule "skills/html-report-gen"]
+	path = skills/html-report-gen
+	url = https://github.com/MozhiJiawei/html-report-gen.git

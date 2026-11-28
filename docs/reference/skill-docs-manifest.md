@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | `path` | string | skill 子仓在主仓中的路径，例如 `skills/ppt-deep-search`。 |
 | `mount` | string | 预期的文档挂载位置，例如 `docs/skills/ppt-deep-search`；当前同步脚本按子仓目录名固定生成该位置，不读取此字段来更改输出目录。 |
-| `status` | string | 文档接入状态；当前登记中有 `bootstrap` 和 `stable`。此字段不控制同步或发布。 |
+| `status` | string | 文档接入状态，可用 `bootstrap`、`stable` 和 `archived`。归档条目在索引和侧边栏中标记为归档，并保留原有发布路径。 |
 | `publish.mode` | string | 发布模式。当前使用 `subrepo-manifest`。 |
 | `publish.entry` | string | 发布后的入口文档路径。 |
 | `publish.skill_manifest` | string | 文档检查使用的子仓 manifest 路径；当前同步脚本固定读取子仓根目录的 `docs.manifest.yml`。 |
@@ -33,7 +33,7 @@
 
 在该模式下，主仓构建文档前运行 `scripts/sync_skill_docs.py`。脚本按 `.gitmodules` 中 `skills/` 下的子仓路径发现 skill，读取每个子仓根目录的 `docs.manifest.yml`，将声明的页面同步到 `docs/skills/<子仓目录名>/`，并生成 Skills 索引和侧边栏。
 
-当前同步脚本只检查 `docs/skill-docs.yml` 文件存在，不按其中的 `mount`、`status` 或 `publish.skill_manifest` 字段选择输出目录、过滤 skill 或更换 manifest 文件。登记信息应与上述实际路径保持一致。
+同步脚本从 `docs/skill-docs.yml` 读取归档状态，用于 Skills 索引和侧边栏的标识及排序。所有已登记子仓仍按上述路径同步正文和静态资源。`mount` 和 `publish.skill_manifest` 应与实际路径保持一致。
 
 同步后的 `docs/skills/` 与 `docs/public/skill-static/` 是生成产物，不应作为主仓手写源码维护。
 

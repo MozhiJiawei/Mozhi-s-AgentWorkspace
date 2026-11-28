@@ -32,19 +32,19 @@ skills:
       reviewed_by: agent
       note: 已复核 Issue 增量读取、精确确认已处理快照、分页边界和公开运行示例；继续通过子仓 manifest 同步。
 
-  hw-ppt-gen-html:
-    path: skills/hw-ppt-gen-html
-    mount: docs/skills/hw-ppt-gen-html
+  html-report-gen:
+    path: skills/html-report-gen
+    mount: docs/skills/html-report-gen
     status: bootstrap
     publish:
       mode: subrepo-manifest
-      entry: docs/skills/hw-ppt-gen-html/index.md
+      entry: docs/skills/html-report-gen/index.md
       skill_manifest: docs.manifest.yml
     docs_review:
-      source_fingerprint: sha256:ebcfe4cecb1ac270d9e642991b53c4faf6ede4e0423edaa63cfc0be92cf8331a
-      reviewed_at: "2026-10-16"
+      source_fingerprint: sha256:0a41ec84f7279ef378595c02b40c752c38805bfd59e1de583871d43e00a1531d
+      reviewed_at: "2026-11-28"
       reviewed_by: agent
-      note: 已复核导出路径、依赖及证据边界；新增 Ambi、Maia 300 和三星 NIS 三份真实 Report，重新导出并通过独立视觉 QA，保留原图与来源绑定，不宣称 Deck 端到端已验证。
+      note: 初始接入。子仓已有四个文档入口，能力展示、使用方式和架构概览为占位，依赖说明为骨架。运行方式以子仓 SKILL.md 为准。
 
   create-single-page-tech-report:
     path: skills/create-single-page-tech-report
@@ -69,10 +69,10 @@ skills:
       entry: docs/skills/ppt-deep-search/index.md
       skill_manifest: docs.manifest.yml
     docs_review:
-      source_fingerprint: sha256:88891356d617966d3ea4f06306645b5118a013b0c700879d4632670fc049fbd0
-      reviewed_at: "2026-10-27"
+      source_fingerprint: sha256:a262a7d3ce1609ec3cbb7d1c7d596cd6d70bb6e6e2411c312c6e6b1a4be09059
+      reviewed_at: "2026-11-28"
       reviewed_by: agent
-      note: 已将五个 forward-test 的输入、预期产物、judge 和依赖自检统一为滚动 Report；同步使用、架构、依赖与展示资料。导出使用 helper 的 render_html_report.py，独立 QA 按章节或屏段检查，baseline 在审批后保存；历史 Deck 不作为当前验收证明。
+      note: 已复核网页抓取、论文解析和报告制作三个独立子 Agent。来源确认并完成抓取或解析后，深搜父级委派无继承上下文的 source_understanding_report_writer。该角色加载 html-report-gen，完成独立中文文案审校和浏览器实测，将 index.html、AST.md 和相对路径资源回传父级交付。历史报告保留来源记录，已撤下的静态资源标记为未随站点发布。
 
   web-article-capture:
     path: skills/web-article-capture

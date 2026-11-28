@@ -82,28 +82,13 @@
 - 优先使用该 skill 的脚本读取增量评论；只有缺少 checkpoint 或任务确实需要重建上下文时，才读取完整 issue 历史
 - 只有在已成功处理返回评论后，才使用 `--update-state` 更新本地 checkpoint
 
-### `skills/hw-ppt-gen-html`
+### `skills/html-report-gen`
 
-- 加载路径：`skills/hw-ppt-gen-html/SKILL.md`
-- skill 名称：`hw-ppt-gen-html`
-- 主要用途：基于材料生成 HTML PPT、网页 slides、deck 或 HTML 演示文稿，并在完成后导出 PNG、委派独立视觉 QA checker 校验
-
-当任务满足以下任一条件时，agent 应加载并使用这个 skill：
-
-- 用户要求创建、生成、编写、重做或导出 PPT、slides、deck、演讲稿页面或技术汇报页面
-- 用户要求生成 HTML PPT、HTML slides、网页演示文稿、Web deck 或可在浏览器中打开的幻灯片
-- 用户要求基于已有材料生成华为风格汇报、华为红灰配色汇报、中文正文或可导出的演示文稿
-- 用户要求用 HTML/CSS/前端方式制作 deck、slides、演讲稿页面或技术汇报页面
-- 用户要求对已完成的 HTML 演示文稿进行导出 PNG 和独立视觉 QA
-- 用户明确提到 `hw-ppt-gen-html`、`html-ppt-skill`、`render_html_ppt.py` 或 `html-ppt-visual-qa-rubric.md`
-
-当任务只是整理普通文档、写纯文本大纲、修改代码或处理与 PPT 无关的内容时，不应加载这个 skill。
-
-使用这个 skill 时：
-
-- 先读取 `skills/hw-ppt-gen-html/SKILL.md`
-- 若任务会产生中间稿、HTML、导出图片、视觉 QA 记录或阶段性结果，必须写入当前工作根目录下的 `hw-ppt-gen-html/`
-- 完成 HTML 演示文稿后，必须按该 skill 要求运行 `scripts/render_html_ppt.py` 导出 PNG，并委派独立视觉 QA checker；`visual-qa.md` 必须包含逐页 `Primary Visual Checks`
+- 加载路径：`skills/html-report-gen/SKILL.md`
+- skill 名称：`html-report-gen`
+- 主要用途：把论文、技术文档或已解析的材料做成可滚动阅读的 HTML 分析报告，用原始图表和交互图解释方法、实验证据和适用范围。
+- 普通技术汇报和 HTML 报告走本 skill。明确要求可编辑 `.pptx` 时使用 PowerPoint 生成流程，明确要求一页技术汇报时使用 `create-single-page-tech-report`。明确要求 PPT 深度研究时，先走 `ppt-deep-search` 的来源确认和处理流程。
+- 先读取 `skills/html-report-gen/SKILL.md`。按该 skill 完成无继承上下文的中文审校与浏览器实测，交付 `index.html`、`AST.md` 和相对路径资源。单独使用时，产物默认写入当前工作根目录下的 `html-report-gen/`。
 
 ### `skills/create-single-page-tech-report`
 
@@ -118,7 +103,7 @@
 - 用户要求制作包含一句话事件标题、量化证据和底部洞察启示的单页技术快报
 - 用户明确提到 `create-single-page-tech-report` 或 `validate_single_page_report.py`
 
-当用户要求多页 deck、HTML PPT 或网页 slides 时，应使用 `skills/hw-ppt-gen-html`；当用户明确要求“PPT深度研究”或先做来源理解审阅时，应先使用 `skills/ppt-deep-search`，不应直接触发本 skill。
+普通 HTML 汇报使用 `html-report-gen`。明确要求“PPT深度研究”或 Source Understanding 审阅时，先使用 `ppt-deep-search`。
 
 使用这个 skill 时：
 
@@ -131,23 +116,18 @@
 
 - 加载路径：`skills/ppt-deep-search/SKILL.md`
 - skill 名称：`ppt-deep-search`
-- 主要用途：在生成 PPT 前做人机协同的来源理解审阅，产出 `source_understanding_review.html`、截图、视觉 QA、审批 baseline 和 sources 解析结果
-
-只有当人类明确提到“PPT深度研究”时，agent 才应加载并使用这个 skill。用户只是说“做 PPT”“生成 PPT”“制作 PPT”“PPT 汇报”或类似普通 PPT 制作需求时，不应触发该 skill，应直接使用 `skills/hw-ppt-gen-html`。
+- 主要用途：先由用户确认拟使用的来源，保留抓取与解析结果，再由独立报告子 Agent 使用 `html-report-gen` 制作滚动式 Source Understanding HTML 报告。
 
 当任务满足以下任一条件时，agent 应加载并使用这个 skill：
 
 - 用户明确要求进行“PPT深度研究”
-- 用户明确要求在生成 PPT 前先做深度研究、来源理解审阅或证据审计，并且使用了“PPT深度研究”这个触发词
-- 用户明确要求基于材料先产出 `source_understanding_review.html`
-- 用户明确提到 `ppt-deep-search` 或 Source Understanding 审阅
+- 用户明确要求基于材料先做 Source Understanding 审阅或直接提到 `ppt-deep-search`
 
 使用这个 skill 时：
 
-- 先读取 `skills/ppt-deep-search/SKILL.md`
-- 所有临时笔记、基线、草稿、QA 输出和最终审阅产物必须写入当前工作根目录下的 `ppt-deep-search/`
-- 完成 Source Understanding HTML 后，必须按该 skill 要求导出截图、委派独立视觉 QA，并保存 `baselines/015-source-understanding.md`
-- 用户批准 `source_understanding_review.html` 后，本 skill 职责结束；不要在深度研究阶段做 PPT 页数、目录、SCQA、逐页观点、视觉模板、字体、配色、版式或导出决策
+- 先读取 `skills/ppt-deep-search/SKILL.md`。向用户确认拟使用的来源，即使来源已由用户给定。确认后按输入类型完成网页抓取或论文解析。
+- 来源确认、抓取与解析结果写入本次工作根目录下的 `ppt-deep-search/`。材料就绪后，深搜父级以 `fork_turns: "none"` 启动 Codex 自定义子 Agent `source_understanding_report_writer`。该角色加载 `html-report-gen`，完成报告制作、独立中文文案审校和浏览器实测，将结果回传深搜父级。深搜父级交付同一工作根下 `html-report-gen/` 中的 `index.html`、`AST.md` 和相对路径资源后结束。
+- CCN 快报任务使用父级明确分配的独占任务目录作为上述两个相对路径的根，并遵循 `loops/ccn-brief-report/policy.md`。
 
 ### `skills/web-article-capture`
 

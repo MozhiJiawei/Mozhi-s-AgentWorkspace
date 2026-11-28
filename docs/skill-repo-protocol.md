@@ -67,7 +67,7 @@ python verify_dependencies.py --skip-services
 - `description`
 - `developer_instructions`
 
-`name` 必须在整个工作区内唯一。主仓会通过 `scripts/check_codex_agents_config.py` 扫描所有 skill 子仓的 `.codex/agents/*.toml`，并要求根目录 `.codex/config.toml` 中存在一致的 `[agents.<name>]` 登记。
+`name` 必须在工作区的活跃角色中唯一。主仓通过 `scripts/check_codex_agents_config.py` 扫描活跃 skill 子仓的 `.codex/agents/*.toml`，并要求根目录 `.codex/config.toml` 中存在一致的 `[agents.<name>]` 登记。`AGENTS.md` 中标为 `[归档]` 的 skill 保留子仓内的角色定义，根配置只同步活跃角色。
 
 子仓不应要求主仓复制 `developer_instructions` 正文；主仓只登记 `description` 和指向子仓 TOML 的 `config_file`。
 

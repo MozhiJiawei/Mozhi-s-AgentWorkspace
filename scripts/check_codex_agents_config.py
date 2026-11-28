@@ -5,6 +5,7 @@ import configparser
 from dataclasses import dataclass
 from pathlib import Path
 import posixpath
+import re
 import shutil
 import sys
 import tempfile
@@ -47,6 +48,13 @@ def parse_gitmodule_skill_paths(root: Path) -> list[str]:
     return sorted(paths)
 
 
+def archived_skill_paths(root: Path) -> set[str]:
+    registry = root / "AGENTS.md"
+    if not registry.is_file():
+        return set()
+    return set(re.findall(r"^### \[归档\] `([^`]+)`$", registry.read_text(encoding="utf-8"), re.MULTILINE))
+
+
 def read_toml(path: Path) -> tuple[dict[str, object] | None, str | None]:
     try:
         return tomllib.loads(path.read_text(encoding="utf-8")), None
@@ -70,7 +78,10 @@ def discover_skill_agents(root: Path) -> tuple[list[SkillAgent], list[str]]:
     agents: list[SkillAgent] = []
     seen: dict[str, Path] = {}
 
+    archived = archived_skill_paths(root)
     for skill_path in parse_gitmodule_skill_paths(root):
+        if skill_path in archived:
+            continue
         skill_root = root / skill_path
         for agent_path in sorted(skill_root.glob(AGENT_GLOB)):
             data, error = read_toml(agent_path)
@@ -338,6 +349,18 @@ def run_self_test() -> int:
             return 1
         if run_check(root, update=False) != 0:
             print("[self-test] expected updated config to pass")
+            return 1
+
+        write_file(root / "AGENTS.md", "### [归档] `skills/example`\n")
+        if run_check(root, update=False) == 0:
+            print("[self-test] expected archived agent in config to fail")
+            return 1
+        if run_check(root, update=True) != 0 or run_check(root, update=False) != 0:
+            print("[self-test] expected archive to be excluded from regenerated config")
+            return 1
+        write_file(root / "AGENTS.md", "### `skills/example`\n")
+        if run_check(root, update=True) != 0:
+            print("[self-test] expected restored active skill to register its agent")
             return 1
 
         write_file(

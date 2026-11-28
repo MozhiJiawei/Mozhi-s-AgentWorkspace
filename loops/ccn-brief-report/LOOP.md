@@ -9,8 +9,8 @@
 每轮从 CCN 任务 API 读取全部待处理任务，为尚未归档的任务生成正式报告，由主 agent 将通过验收的报告归档到当前工作区的 `ccn-report/`，再通过 Pull Request 合入 GitHub 归档仓库并上传任务完成记录。
 
 完成条件：
-  - 每条记录都要让子agent输出报告：`source_understanding_review.html`。
-  - 每条记录的正式交付件必须包含一页 PPT。
+  - 每条新生成报告的记录由报告子 agent 交付 `html-report-gen/index.html`、`AST.md`、相对路径资源、实际引用的来源和实测结果，由主 agent 验收。
+  - 每条记录的正式交付件必须包含可离线打开的 SingleFile HTML 与一页 PPTX。
   - 所有报告都由主agent归档ccn-report，并提PR合入
   - 每条记录都通过API回复结果，通过任务API查询，没有pending的记录
 
@@ -109,7 +109,7 @@ README 模板：
 
 ## 交付件说明
 
-- [<主题短名>.html](./<主题短名>.html)：dependency-free SingleFile Source Understanding HTML，可离线打开。
+- [<主题短名>.html](./<主题短名>.html)：可离线打开的 SingleFile HTML 技术分析报告。
 - [<主题短名>.pptx](./<主题短名>.pptx)：基于已验收 HTML 总结的一页式可编辑技术洞察 PPTX。
 
 
@@ -152,8 +152,21 @@ $loopRoot = Join-Path $workRoot 'loop-ccn-brief-report'
    - `resume_from=delivery`：本地已有报告，跳过重复生成，从门禁、远端合入确认或结果回传继续。
    - 无效 API 记录写入 `$loopRoot/rejected-tasks.json`，其余合法任务继续处理；主 agent 在本轮总结中报告 rejected，但不让单条坏记录阻断整轮。
    - 每条命令成功后才进入下一步；fetch 失败不得使用遗留队列，filter 找不到 `tasks.json` 时会报错，不能把缺失输入当成零任务。
-3. 先按“可选分类约束”处理 category，再对 `resume_from=generation` 的任务按 `policy.md` 启动报告子 agent完成报告制作，并发上限读取 `config.json`；子 agent 输入必须包含指定分类及对应规则。`resume_from=delivery` 的任务不得重复启动报告子 agent，但必须复核已有归档路径是否满足分类约束。
-4. 按 `ccn-report/AGENTS.md`、`ccn-report/README.md` 及本文件的“ccn-report 报告 README 规范”归档验收通过的报告。子 agent 的临时文件名不受本规则约束；主 agent 归档时必须确定人类可读且可区分的主题短名，把 HTML/PPTX 重命名为同 basename，并同步更新 README 链接。README 必须完整保留任务信息、列明交付件及带链接的实际引用来源。提交前必须先运行本 Loop 的交付件校验，再运行 `ccn-report` 仓库门禁：
+3. 先按“可选分类约束”处理 category，再对 `resume_from=generation` 的任务按 [角色策略](policy.md) 启动报告子 agent，并发上限读取 `config.json`。子 agent 输入必须包含指定分类及对应规则。主 agent 确认信息源、验收交付就绪的 HTML 及实测后，再请原报告子 agent 制作一页 PPTX。`resume_from=delivery` 的任务不得重复启动报告子 agent，但必须复核已有归档路径是否满足分类约束。
+4. 按 `ccn-report/AGENTS.md`、`ccn-report/README.md` 及本文件的“ccn-report 报告 README 规范”归档验收通过的报告。新报告先使用归档仓库的导出器，从原始入口所在目录读取 HTML 和相对路径资源，将 SingleFile 和导出工作文件写入任务独占目录：
+
+   ```powershell
+   $taskRoot = Join-Path $loopRoot '<task-id>'
+   $reportRoot = Join-Path $taskRoot 'html-report-gen'
+   $archiveOutput = Join-Path $taskRoot 'singlefile'
+   python -B ccn-report/scripts/export_singlefile_archive.py --root "$reportRoot" `
+     (Join-Path $reportRoot 'index.html') --output-dir "$archiveOutput" `
+     --work-dir (Join-Path $taskRoot 'singlefile-work')
+   ```
+
+   若导出器找不到已安装的 SingleFile CLI，将 `SINGLEFILE_NODE` 设为其 `single-file-node.js` 的绝对路径，或在命令中追加 `--single-file-node <安装入口>`。
+
+   保持原始 `html-report-gen/` 内的入口与相对路径资源原位。导出成功后，离线打开 `$archiveOutput/index.html`，核对关键内容、资源和交互，确认刷新和操作控件后动态内容没有重复。发现问题时，修复报告后重新验收和导出。主 agent 确定人类可读且可区分的主题短名，将验收通过的 SingleFile 和 PPTX 以相同 basename 归档，同步更新 README 链接。README 必须完整保留任务信息、列明交付件及带链接的实际引用来源。提交前必须先运行本 Loop 的交付件校验，再运行 `ccn-report` 仓库门禁：
 
    ```powershell
    python -B loops/ccn-brief-report/validate_deliverables.py `

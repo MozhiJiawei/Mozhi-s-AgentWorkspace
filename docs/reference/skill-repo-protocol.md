@@ -50,9 +50,9 @@ python verify_dependencies.py
 
 如果 skill 子仓提供 Codex 原生子 agent，应把稳定定义放在 `.codex/agents/*.toml`。
 
-每个 agent TOML 必须包含 `name`、`description` 和 `developer_instructions`。`name` 必须在整个工作区内唯一。
+每个 agent TOML 必须包含 `name`、`description` 和 `developer_instructions`。`name` 必须在工作区的活跃角色中唯一。
 
-主仓会通过 `scripts/check_codex_agents_config.py` 扫描这些定义，并要求根目录 `.codex/config.toml` 中存在一致的 `[agents.<name>]` 登记。主仓只登记描述和 `config_file` 引用，不复制子仓的 `developer_instructions` 正文。
+主仓通过 `scripts/check_codex_agents_config.py` 同步活跃 skill 的角色定义，并在根目录 `.codex/config.toml` 中登记对应的 `[agents.<name>]`。主仓登记描述和 `config_file` 引用，角色正文保存在子仓。`AGENTS.md` 中标为 `[归档]` 的 skill 保留子仓内的角色定义，根配置只同步活跃角色。
 
 ## 临时产物边界
 

@@ -5,10 +5,10 @@ from pathlib import Path
 import re
 
 from common import repo_root
+from docs_publish_state import parse_gitmodule_skill_paths
 
 
 MANIFEST_PATH = Path("docs/skill-docs.yml")
-SKILLS_ROOT = Path("skills")
 HOME_INDEX_PATH = Path("docs/index.md")
 SKILL_INDEX_PATH = Path("docs/skills/index.md")
 SIDEBAR_PATH = Path("docs/.vitepress/generated/skill-sidebar.json")
@@ -82,20 +82,6 @@ def parse_subrepo_docs_manifest(text: str) -> dict[str, object]:
             current_nav_item["path"] = strip_yaml_scalar(nav_path_match.group(1))
 
     return data
-
-
-def repo_skill_paths(root: Path) -> set[str]:
-    skills_root = root / SKILLS_ROOT
-    if not skills_root.is_dir():
-        return set()
-
-    paths: set[str] = set()
-    for child in skills_root.iterdir():
-        if not child.is_dir():
-            continue
-        if (child / "SKILL.md").is_file() or (child / DOCS_MANIFEST_NAME).is_file():
-            paths.add(child.relative_to(root).as_posix())
-    return paths
 
 
 def expected_skill_links(skills: dict[str, dict[str, str]]) -> dict[str, str]:
@@ -248,14 +234,14 @@ def main() -> int:
     manifest_paths = {
         data.get("path", "").replace("\\", "/") for data in skills.values() if data.get("path")
     }
-    actual_paths = repo_skill_paths(root)
+    actual_paths = set(parse_gitmodule_skill_paths(root))
     missing_manifest_paths = sorted(actual_paths - manifest_paths)
     stale_manifest_paths = sorted(manifest_paths - actual_paths)
     if missing_manifest_paths:
         errors.append("以下 skills/* 子仓缺少 docs/skill-docs.yml 登记：")
         errors.extend(f"  - {path}" for path in missing_manifest_paths)
     if stale_manifest_paths:
-        errors.append("docs/skill-docs.yml 登记了不存在的 skills/* 子仓：")
+        errors.append("docs/skill-docs.yml 登记了 .gitmodules 中不存在的 skill 子仓：")
         errors.extend(f"  - {path}" for path in stale_manifest_paths)
 
     expected_links = expected_skill_links(skills)

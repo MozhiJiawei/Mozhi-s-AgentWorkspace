@@ -57,7 +57,7 @@ Codex 会通过以下文件认识 workspace：
 | --- | --- |
 | `aurora-tun-bypass` | [依赖说明](/skills/aurora-tun-bypass/dependencies) |
 | `ppt-deep-search` | [依赖说明](/skills/ppt-deep-search/dependencies) |
-| `hw-ppt-gen-html` | [依赖说明](/skills/hw-ppt-gen-html/dependencies) |
+| `html-report-gen` | 初始接入，运行 `python skills/html-report-gen/verify_dependencies.py` 检查离线测试材料。[依赖说明](/skills/html-report-gen/dependencies) |
 | `create-single-page-tech-report` | [依赖说明](/skills/create-single-page-tech-report/dependencies) |
 | `web-article-capture` | [依赖说明](/skills/web-article-capture/dependencies) |
 | `grobid-docling-pdf` | [依赖说明](/skills/grobid_pdf_skill/dependencies) |
@@ -70,69 +70,63 @@ Codex 会通过以下文件认识 workspace：
 
 下面的示例按“典型场景、典型 Prompt、预期调用的 Skills、预期产物”组织。
 
-### 3.1 PPT 生成（zero-shot）：PDF 论文
+### 3.1 从 PDF 论文生成 HTML 报告
 
-典型场景：你有一篇论文 PDF，希望根据输入材料直接生成中文技术汇报 HTML 演示文稿，不先进入深度研究流程。
+你已有一篇论文 PDF，希望直接生成可滚动阅读的中文技术报告。明确要求可编辑 `.pptx` 时使用 PowerPoint 生成流程，一页技术汇报使用 `create-single-page-tech-report`。
 
 Prompt 示例：
 
-- `请解析这篇论文 PDF，输出结构化 XML 和图表图片索引，用于后续分析。`
-- `请基于这份 Markdown 材料提炼故事线，生成一份华为红灰配色的 HTML 业务汇报 deck，并导出 PNG 做视觉检查。`
+- `请解析这篇论文 PDF，再用论文原图解释主要机制与实验结果，生成可滚动阅读的中文 HTML 技术报告。`
 
 预期调用的 Skills：
 
 - `grobid-docling-pdf`
-- `hw-ppt-gen-html`
+- `html-report-gen`
 
 预期产物：
 
-- 论文结构化 XML
-- 图表图片索引
-- HTML 演示文稿
-- PNG 导出图片
-- 视觉 QA 和规则检查结果
+- 论文结构化 XML 和图表图片索引
+- `html-report-gen/index.html`、`AST.md`、相对路径资源和浏览器实测结果
 
-### 3.2 PPT 生成（zero-shot）：新闻
+### 3.2 从网页或已有文档生成 HTML 报告
 
-典型场景：你有新闻、网页或文字材料，希望根据输入内容直接生成 HTML 汇报演示文稿，不先进入深度研究流程。
+你已有新闻、网页或文字材料，希望用 HTML 报告讲清关键变化及其证据。
 
 Prompt 示例：
 
-- `请基于这份 Markdown 材料提炼故事线，生成一份华为红灰配色的 HTML 业务汇报 deck，并导出 PNG 做视觉检查。`
-- `请读取这个仓库的分析结果，生成一份华为风格 HTML 技术方案 slides，重点检查正文内容不要重叠或裁切。`
+- `请用这份 Markdown 材料制作可滚动阅读的中文 HTML 业务报告，说明关键判断和来源。`
+- `请把这个仓库的分析结果整理成一份 HTML 技术报告，交付浏览器可打开的目录及实测结果。`
 
 预期调用的 Skills：
 
-- `hw-ppt-gen-html`
+- `html-report-gen`
+- 网页需要抓取正文或原图时，使用 `web-article-capture`
 
 预期产物：
 
-- HTML 演示文稿
-- PNG 导出图片
-- 视觉 QA 和规则检查结果
-- 可直接复用的汇报材料
+- `html-report-gen/index.html`、`AST.md`、相对路径资源和浏览器实测结果
 
 ### 3.3 PPT 深度研究
 
-典型场景：你不想马上生成 PPT，而是先把来源材料、技术理解、可用图表和证据边界审清楚。
+你希望先确认要研究的来源，再理解技术方法、可用图表和证据边界。即使来源已经给定，Agent 也会先请你确认拟使用的来源，确认后开始抓取或解析。
+
+材料就绪后，负责深搜的 Agent 会将它们交给无继承上下文的 `source_understanding_report_writer` 子 Agent。该角色按 `html-report-gen` 制作报告，完成独立中文文案审校和浏览器实测，再将产物交回深搜 Agent，由它向你交付。
 
 Prompt 示例：
 
-- `请对这篇论文做 PPT深度研究，先产出 source_understanding_review.html，不要直接生成 PPT。`
-- `请基于这些材料进行 PPT深度研究，产出可审阅的 Source Understanding HTML、截图和视觉 QA。`
+- `请对这篇论文做 PPT深度研究。先让我确认来源，再交付 Source Understanding HTML 报告。`
+- `请基于这些材料进行 PPT深度研究，先让我确认来源。交付可从目录打开的 HTML 报告、大纲和相对路径资源。`
 
 预期调用的 Skills：
 
-- `grobid-docling-pdf`
 - `ppt-deep-search`
+- 根据来源类型使用 `grobid-docling-pdf` 或 `web-article-capture`
+- `html-report-gen`
 
 预期产物：
 
-- `review/source_understanding_review.html`
-- `review/source-understanding-images/`
-- `review/visual-qa.md`
-- `baselines/015-source-understanding.md`
-- `sources/**`
+- 来源确认和抓取或解析结果
+- 同一工作根目录下 `html-report-gen/` 中的 `index.html`、`AST.md`、相对路径资源和浏览器实测结果。报告交付后研究流程结束。
 
 ### 3.4 GitHub Issue 跟进
 

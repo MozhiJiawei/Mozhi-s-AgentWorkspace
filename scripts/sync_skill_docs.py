@@ -6,6 +6,11 @@ import shutil
 from pathlib import Path
 import re
 
+try:
+    from scripts.check_skill_docs import parse_manifest
+except ModuleNotFoundError:
+    from check_skill_docs import parse_manifest
+
 
 SKILL_DOCS_ROOT = Path("docs/skills")
 SUBREPO_MANIFEST = "docs.manifest.yml"
@@ -13,12 +18,14 @@ GENERATED_ROOT = Path("docs/.vitepress/generated")
 PUBLIC_STATIC_ROOT = Path("docs/public/skill-static")
 SKILL_ORDER = {
     "ppt-deep-search": 0,
-    "hw-ppt-gen-html": 1,
+    "html-report-gen": 1,
 }
 
 
 def skill_sort_key(skill: dict[str, object]) -> tuple[int, str]:
     title = str(skill["title"])
+    if skill.get("archived"):
+        return (100, title)
     return (SKILL_ORDER.get(title, 50), title)
 
 
@@ -74,7 +81,7 @@ def parse_docs_manifest(path: Path) -> dict[str, object]:
     return data
 
 
-def copy_declared_docs(root: Path, skill_path: str) -> dict[str, object]:
+def copy_declared_docs(root: Path, skill_path: str, published_slugs: set[str]) -> dict[str, object]:
     skill_root = root / skill_path
     manifest_path = skill_root / SUBREPO_MANIFEST
     manifest = parse_docs_manifest(manifest_path)
@@ -115,7 +122,7 @@ def copy_declared_docs(root: Path, skill_path: str) -> dict[str, object]:
             destination_name = "index.md"
         destination = target_root / destination_name
         path_to_destination[relative] = destination_name
-        text = rewrite_static_links(source.read_text(encoding="utf-8"), skill_slug, relative)
+        text = rewrite_static_links(source.read_text(encoding="utf-8"), skill_slug, relative, published_slugs)
         destination.write_text(text, encoding="utf-8")
 
     docs_root = skill_root / "docs"
@@ -126,7 +133,7 @@ def copy_declared_docs(root: Path, skill_path: str) -> dict[str, object]:
             relative_static = static_markdown.relative_to(static_root).as_posix()
             text = static_markdown.read_text(encoding="utf-8")
             static_markdown.write_text(
-                rewrite_static_links(text, skill_slug, f"docs/{relative_static}"),
+                rewrite_static_links(text, skill_slug, f"docs/{relative_static}", published_slugs),
                 encoding="utf-8",
             )
         for child in sorted(docs_root.iterdir(), key=lambda path: path.name):
@@ -136,7 +143,7 @@ def copy_declared_docs(root: Path, skill_path: str) -> dict[str, object]:
             relative_to_skill_docs = copied_markdown.relative_to(target_root).as_posix()
             text = copied_markdown.read_text(encoding="utf-8")
             copied_markdown.write_text(
-                rewrite_static_links(text, skill_slug, f"docs/{relative_to_skill_docs}"),
+                rewrite_static_links(text, skill_slug, f"docs/{relative_to_skill_docs}", published_slugs),
                 encoding="utf-8",
             )
 
@@ -178,7 +185,7 @@ def copy_declared_docs(root: Path, skill_path: str) -> dict[str, object]:
     }
 
 
-def rewrite_static_links(text: str, skill_slug: str, source_relative: str) -> str:
+def rewrite_static_links(text: str, skill_slug: str, source_relative: str, published_slugs: set[str]) -> str:
     source_dir = Path(source_relative.replace("\\", "/")).parent
     if source_dir.as_posix() == ".":
         source_dir = Path("docs")
@@ -213,8 +220,28 @@ def rewrite_static_links(text: str, skill_slug: str, source_relative: str) -> st
     text = re.sub(r"(\]\()([^)\n]+?)(\))", rewrite_link, text)
     text = re.sub(r"(\bsrc=[\"'])([^\"']+?)([\"'])", rewrite_link, text)
     text = re.sub(r"(\bhref=[\"'])([^\"']+?)([\"'])", rewrite_link, text)
-    text = rewrite_static_html_markdown_links(text)
-    return text
+    text = label_unpublished_static_links(text, published_slugs)
+    return rewrite_static_html_markdown_links(text)
+
+
+def label_unpublished_static_links(text: str, published_slugs: set[str]) -> str:
+    def replace_link(match: re.Match[str]) -> str:
+        if match["slug"] in published_slugs:
+            return match.group(0)
+        return f'{match["label"]}（未随站点发布）'
+
+    text = re.sub(
+        r"!?\[(?P<label>[^\]\n]*)\]\(/skill-static/(?P<slug>[^/\s)]+)/[^)\n]+\)",
+        replace_link,
+        text,
+    )
+    return re.sub(
+        r"<a\b[^>]*\bhref\s*=\s*(?P<quote>[\"'])/skill-static/(?P<slug>[^/\s\"'>]+)/[^\"'>]+"
+        r"(?P=quote)[^>]*>(?P<label>.*?)</a>",
+        replace_link,
+        text,
+        flags=re.DOTALL,
+    )
 
 
 def rewrite_static_html_markdown_links(text: str) -> str:
@@ -290,12 +317,23 @@ def main() -> int:
         print("Missing docs/skill-docs.yml")
         return 1
 
+    archived_paths = {
+        data["path"]
+        for data in parse_manifest(skill_docs_manifest.read_text(encoding="utf-8")).values()
+        if data.get("status") == "archived" and "path" in data
+    }
+    skill_paths = parse_gitmodule_skill_paths(root)
+    published_slugs = {Path(path).name for path in skill_paths}
     synced: list[dict[str, object]] = []
-    for skill_path in parse_gitmodule_skill_paths(root):
+    for skill_path in skill_paths:
         manifest_path = root / skill_path / SUBREPO_MANIFEST
         if not manifest_path.is_file():
             raise FileNotFoundError(f"{skill_path}: missing {SUBREPO_MANIFEST}")
-        synced.append(copy_declared_docs(root, skill_path))
+        docs = copy_declared_docs(root, skill_path, published_slugs)
+        if skill_path in archived_paths:
+            docs["title"] = f"{docs['title']}（归档）"
+            docs["archived"] = True
+        synced.append(docs)
 
     write_skill_index(root, synced)
     write_skill_sidebar(root, synced)

@@ -50,37 +50,31 @@ skills:
       verify:
         - python skills/gh-issue-comment-monitor/verify_dependencies.py
 
-  hw-ppt-gen-html:
-    path: skills/hw-ppt-gen-html
+  html-report-gen:
+    path: skills/html-report-gen
     dependency_review:
-      source_fingerprint: sha256:969505688a6dcacf1c06c5f954c534375a38ad310eea873b394c76257a571775
-      reviewed_at: "2026-10-16"
+      source_fingerprint: sha256:64568059b2f5bdefcfea8740d9253365fa00548bd700dfdaf7d5bd585c9111ca
+      reviewed_at: "2026-11-28"
       reviewed_by: agent
-      note: Production uses humanize-ppt for planning, html-ppt-skill for HTML runtime, Python Playwright/Chromium for export, and an independently delegated visual QA checker. The verifier only prints the Python version and checks the checker TOML file/name; it does not probe Playwright, Chromium, nested submodules, or agent availability.
+      note: The verifier uses the Python standard library to check bundled offline test fixtures, including the PNG bytes supplied through Git LFS. Report delivery requires browser testing and an independently delegated Humanizer-zh language review with no inherited context.
     windows:
-      python_packages:
-        - playwright
-      playwright_browsers:
-        - chromium
+      python_packages: []
       external:
-        - Python 3
-        - humanize-ppt nested submodule content for planning
-        - html-ppt-skill nested submodule content
-        - html_ppt_visual_qa_checker agent configuration and runtime delegation capability
+        - Python 3 for the fixture verifier
+        - Hydrated Git LFS PNG fixtures for the fixture verifier
+        - Browser for opening and testing the generated report
+        - Agent runtime supporting independent delegation and access to the pinned Humanizer-zh instructions
       verify:
-        - python skills/hw-ppt-gen-html/verify_dependencies.py
+        - python skills/html-report-gen/verify_dependencies.py
     macos:
-      python_packages:
-        - playwright
-      playwright_browsers:
-        - chromium
+      python_packages: []
       external:
-        - Python 3
-        - humanize-ppt nested submodule content for planning
-        - html-ppt-skill nested submodule content
-        - html_ppt_visual_qa_checker agent configuration and runtime delegation capability
+        - Python 3 for the fixture verifier
+        - Hydrated Git LFS PNG fixtures for the fixture verifier
+        - Browser for opening and testing the generated report
+        - Agent runtime supporting independent delegation and access to the pinned Humanizer-zh instructions
       verify:
-        - python skills/hw-ppt-gen-html/verify_dependencies.py
+        - python skills/html-report-gen/verify_dependencies.py
 
   create-single-page-tech-report:
     path: skills/create-single-page-tech-report
@@ -111,33 +105,27 @@ skills:
   ppt-deep-search:
     path: skills/ppt-deep-search
     dependency_review:
-      source_fingerprint: sha256:ebdd3a5473ff4115f05ccec086d039258ad49aea2f8903fe2964f07d9af50024
-      reviewed_at: "2026-10-27"
+      source_fingerprint: sha256:b144501da98f5ae3b798567524d5b816785b349ad2ef501dbb8073d7a796d450
+      reviewed_at: "2026-11-28"
       reviewed_by: agent
-      note: Source Understanding uses the hw-ppt-gen-html Report exporter with Python Playwright and Chromium. The verifier checks protocol files/agent names, the Report exporter file and its self-test, Markdown size, and actual Chromium launch; it does not export a real report or perform visual QA. Five forward-test contracts now target scrolling Reports. Production additionally needs subagent delegation and independent visual QA; webpage inputs need web-article-capture with Codex in-app Browser/network, while PDF inputs need grobid-docling-pdf and its runtime. --skip-services does not skip local checks or validate those downstream services.
+      note: After source approval and preparation, the Source Understanding parent delegates to source_understanding_report_writer without inherited context. The writer uses html-report-gen for report generation, independent Chinese copy review, and browser testing. The verifier checks all three role definitions (web_source_capturer, paper_source_parser, and source_understanding_report_writer), integration files, local validators and fixtures, and the Markdown size-checker self-test. The report workflow separately tests its browser interactions. Webpage inputs need web-article-capture with Codex in-app Browser and network access. PDF inputs need grobid-docling-pdf and its runtime.
     windows:
-      python_packages:
-        - playwright
-      playwright_browsers:
-        - chromium
+      python_packages: []
       external:
         - Python 3.9 or newer
-        - web-article-capture, grobid_pdf_skill, and hw-ppt-gen-html integration files
-        - subagent delegation and independent visual QA capability
+        - web-article-capture, grobid_pdf_skill, and html-report-gen integration files
+        - Agent runtime supporting independent delegation and browser testing
       optional:
         - Codex in-app Browser and target page/asset network access, required for webpage inputs
         - grobid-docling-pdf dependencies and GROBID service, required for PDF inputs
       verify:
         - python skills/ppt-deep-search/verify_dependencies.py
     macos:
-      python_packages:
-        - playwright
-      playwright_browsers:
-        - chromium
+      python_packages: []
       external:
         - Python 3.9 or newer
-        - web-article-capture, grobid_pdf_skill, and hw-ppt-gen-html integration files
-        - subagent delegation and independent visual QA capability
+        - web-article-capture, grobid_pdf_skill, and html-report-gen integration files
+        - Agent runtime supporting independent delegation and browser testing
       optional:
         - Codex in-app Browser and target page/asset network access, required for webpage inputs
         - grobid-docling-pdf dependencies and GROBID service, required for PDF inputs

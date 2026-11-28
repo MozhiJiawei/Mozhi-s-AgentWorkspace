@@ -23,7 +23,7 @@
 
 可复用的 Agent skills 工作区，用来沉淀高质量技术规划、软件开发和日常工作技能。
 
-Mozhi's Agent Workspace 面向真实工作中的 Agent 生产力沉淀：把 PPT 来源理解审阅、HTML 演示文稿生成、论文 PDF 解析、Issue 跟进、邮件发送和架构画图等 skills 组织到同一个可维护、可发布、可校验的工作区里。
+Mozhi's Agent Workspace 把来源理解研究、交互式 HTML 报告生成、论文 PDF 解析、Issue 跟进、邮件发送和架构画图等 skills 组织到同一个可维护、可发布、可校验的工作区里。
 
 | 架构目标 | 说明 |
 | --- | --- |
@@ -98,13 +98,15 @@ Skill 子仓负责：
 | Skill | 用途 |
 | --- | --- |
 | `aurora-tun-bypass` | 修改 Aurora Slim 的进程直连规则，让指定 Windows 应用绕过 TUN 代理并保留其他流量的代理兜底。 |
-| `ppt-deep-search` | 在生成 PPT 前完成来源理解审阅、证据边界确认和 Source Understanding HTML。 |
+| `ppt-deep-search` | 先由用户确认来源，再抓取或解析材料，交付 Source Understanding HTML 报告。 |
 | `web-article-capture` | 抓取网页正文文本和原始正文图片，生成下游可复用的 source package。 |
-| `hw-ppt-gen-html` | 生成浏览器可打开的 HTML PPT / slides，并完成 PNG 导出和独立视觉 QA。 |
+| `html-report-gen` | 从论文、技术文档或解析材料制作可滚动阅读的 HTML 分析报告。 |
 | `create-single-page-tech-report` | 将技术论文、技术进展或技术新闻制作成严格一页、证据驱动、可编辑的中文 PowerPoint 技术洞察。 |
 | `grobid-docling-pdf` | 将论文或技术 PDF 解析成结构化 XML 和图表图片。 |
 | `gh-issue-comment-monitor` | 增量监控 GitHub Issue 评论。 |
 | `send-qq-email` | 通过 QQ 邮箱 SMTP 发送或 dry-run 邮件，并生成快照。 |
+
+普通技术汇报交付 HTML 报告。明确要求可编辑 `.pptx` 时使用 PowerPoint 生成流程，一页技术汇报使用 `create-single-page-tech-report`。
 
 ## Skill Prompt 示例
 
@@ -120,10 +122,10 @@ Skill 子仓负责：
 - `请检查 MozhiJiawei/Mozhi-s-AgentWorkspace#3 有没有新的 issue 评论，只处理上次之后的新回复。`
 - `请读取这个 GitHub Issue 的最新 5 条评论，并在处理完成后更新本地 checkpoint。`
 
-### `skills/hw-ppt-gen-html`
+### `skills/html-report-gen`
 
-- `请基于这份 Markdown 材料提炼故事线，生成一份华为红灰配色的 HTML 业务汇报 deck，并导出 PNG 做视觉检查。`
-- `请用 HTML/CSS 做一份技术汇报 slides，交付 index.html、导出图片和 visual-qa.md。`
+- `请根据这篇论文制作可滚动阅读的 HTML 技术报告，用原图解释主要机制、实验结果和适用范围。`
+- `请把这份 Markdown 分析做成中文 HTML 报告，实测目录跳转和图表交互，交付 index.html、AST.md 和本地资源。`
 
 ### `skills/create-single-page-tech-report`
 
@@ -132,8 +134,8 @@ Skill 子仓负责：
 
 ### `skills/ppt-deep-search`
 
-- `请对这篇论文做 PPT深度研究，先产出 source_understanding_review.html，不要直接生成 PPT。`
-- `请基于这些材料进行 PPT深度研究，产出可审阅的 source_understanding_review.html。`
+- `请对这篇论文做 PPT深度研究。先让我确认研究来源，再交付 Source Understanding HTML 报告。`
+- `请基于这些材料进行 PPT深度研究。确认拟使用的来源后，交付可打开的 index.html、AST.md 和相对路径资源。`
 
 ### `skills/web-article-capture`
 
