@@ -66,7 +66,10 @@ manifest.rows.forEach((row, i) => {
   const r = i + 8;
   main.getRange(`A${r}:K${r}`).format.rowHeight = 100;
   main.getRange(`A${r}:H${r}`).format.fill = i % 2 ? '#F2F5F9' : '#FFFFFF';
-  link(main, 1, `D${r}`, row[3]); link(main, 1, `G${r}`, pathToFileURL(row[6]).href);
+  link(main, 1, `D${r}`, row[3]);
+  // Excel on Windows opens native directory paths reliably, including Chinese and spaces.
+  const directoryTarget = /^[A-Za-z]:[\\/]/.test(row[6]) ? row[6].replaceAll('/', '\\') : pathToFileURL(row[6]).href;
+  link(main, 1, `G${r}`, directoryTarget);
   main.getRange(`J${r}`).dataValidation = {rule: {type: 'list', formula1: `INDIRECT(IF($I${r}="","CCN_EMPTY","CCN_SUB_"&LEFT($I${r},2)))`}};
   main.getRange(`K${r}`).formulas = [[`=IF(AND(I${r}="",J${r}=""),"保留AI分类",IF(I${r}="","请先选一级",IF(J${r}="","待选二级（综述可留空）",IF(COUNTIFS('分类枚举'!$B$5:$B$${4+pairs.length},I${r},'分类枚举'!$C$5:$C$${4+pairs.length},J${r})=1,"有效","二级不匹配，请重选"))))`]];
 });
