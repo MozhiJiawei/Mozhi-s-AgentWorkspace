@@ -79,15 +79,16 @@ skills:
   create-single-page-tech-report:
     path: skills/create-single-page-tech-report
     dependency_review:
-      source_fingerprint: sha256:87f1e94f5db35c887b05be23f37dc0fc23be42ce80dcc9b2d193630f4599238a
-      reviewed_at: "2026-10-16"
+      source_fingerprint: sha256:3e28451004b99fc88ae43805a1ebaa7bc7f1a5a25b5eb33568103123f219a6d9
+      reviewed_at: "2026-11-28"
       reviewed_by: agent
-      note: Reviewed after adding PPTX noGrp normalization and validation; both scripts use Python standard library only. Report creation still requires an Agent runtime with editable PowerPoint creation and rendering capabilities; ImageGen remains optional with an editable-shape fallback.
+      note: The PPTX normalization and validation scripts use the Python standard library. Report delivery requires editable PowerPoint creation and rendering, independent delegation with no inherited context, and access to the pinned Humanizer-zh instructions. ImageGen is optional.
     windows:
       python_packages: []
       external:
         - Python 3.10 or newer
         - Agent runtime with editable PowerPoint creation and rendering capabilities
+        - Agent runtime supporting independent delegation and access to the pinned Humanizer-zh instructions
       optional:
         - ImageGen for custom explanatory bitmap visuals when source figures are unavailable
       verify:
@@ -97,6 +98,7 @@ skills:
       external:
         - Python 3.10 or newer
         - Agent runtime with editable PowerPoint creation and rendering capabilities
+        - Agent runtime supporting independent delegation and access to the pinned Humanizer-zh instructions
       optional:
         - ImageGen for custom explanatory bitmap visuals when source figures are unavailable
       verify:

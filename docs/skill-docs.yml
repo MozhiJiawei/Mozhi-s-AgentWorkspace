@@ -55,10 +55,10 @@ skills:
       entry: docs/skills/create-single-page-tech-report/index.md
       skill_manifest: docs.manifest.yml
     docs_review:
-      source_fingerprint: sha256:787b03f21e21a78f6a9bf559cbcbc042aa057cb503a647143097d31c8c954817
-      reviewed_at: "2026-10-16"
+      source_fingerprint: sha256:87cca5fa6ae381672ca927e3308a8acc884a63c94d2ee9f8a764122ff2e5b006
+      reviewed_at: "2026-11-28"
       reviewed_by: agent
-      note: 已复核四类页面、标准宽屏尺寸及结构校验边界；新增三星 NIS 与 Apple Minions 的真实可编辑 PPTX、匹配预览、来源和当前校验摘要。
+      note: 已复核独立中文文案审校的执行顺序、角色分工及运行依赖，重查标准宽屏与结构校验的适用范围。
 
   ppt-deep-search:
     path: skills/ppt-deep-search
