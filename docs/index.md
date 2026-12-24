@@ -29,7 +29,7 @@ features:
 
 | Skill | 能力 |
 | --- | --- |
-| [aurora-tun-bypass](/skills/aurora-tun-bypass/) | 为指定 Windows 进程添加 Aurora TUN 直连规则，同时保留其他流量的代理兜底。 |
+| [aurora-tun-bypass](/skills/aurora-tun-bypass/) | 管理 Aurora Slim 官方绕过应用名单，备份配置并验证重连后的进程直连规则。 |
 | [ppt-deep-search](/skills/ppt-deep-search/) | 先由用户确认来源，再抓取或解析材料，交付 Source Understanding HTML 报告。 |
 | [html-report-gen](/skills/html-report-gen/) | 从论文、技术文档或解析材料制作可滚动阅读的 HTML 分析报告。 |
 | [create-single-page-tech-report](/skills/create-single-page-tech-report/) | 将技术论文、技术进展或技术新闻制作成严格一页、证据驱动、可编辑的中文 PowerPoint 技术洞察。 |

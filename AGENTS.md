@@ -42,22 +42,22 @@
 
 - 加载路径：`skills/aurora-tun-bypass/SKILL.md`
 - skill 名称：`aurora-tun-bypass`
-- 主要用途：安全检查、备份、修改和恢复 Aurora Slim 的加密 TUN 配置，让指定 Windows 进程命中现有直连规则，同时保留其他流量的代理兜底
+- 主要用途：直接检查、备份、修改和恢复 Aurora Slim 官方「绕过应用」进程名单，重连后核对活动直连规则
 
 当任务满足以下任一条件时，agent 应加载并使用这个 skill：
 
 - 用户要求把游戏或应用排除在 Aurora TUN 全局或智能代理之外
-- 用户要求在 Aurora 规则中添加 `process_name` 直连项
-- 用户要求检查、备份、修补或恢复 Aurora Slim 的加密配置
+- 用户要求添加、移除、迁移或验证 Aurora 官方绕过应用，或管理 `process_name` 直连项
+- 用户要求检查、备份、修改或恢复 Aurora Slim 的 `box-settings.json` 进程名单
 - 用户明确提到 `aurora-tun-bypass` 或 `aurora_tun_bypass.py`
 
 使用这个 skill 时：
 
 - 先读取 `skills/aurora-tun-bypass/SKILL.md`
 - 修改真实配置前必须获得用户授权，并先 dry-run；所有候选配置、备份和日志必须写入当前工作根目录下的 `aurora-tun-bypass/`
-- 默认保持 Aurora GUI 运行，先 dry-run；`--reload-core --apply` 和 `--allow-running` 只用于诊断生成配置覆盖，不作为持久化方案。开始持久化工作前必须阅读 `docs/behavior-findings.md`
-- 用户明确要求“一劳永逸”、跨 Aurora/Windows 重启持久化或自动修复刷新覆盖时，获得授权后使用 `install-memory-hook` 安装 `SetConfig` 内存维护器，并核对 `HKCU Run`、维护器进程、`active_rules_verified: ok=true`、活动 `/rules` 以及一次强制 stop/start 后仍命中；旧 `install-watch` 已移除
-- 不要输出完整解密配置，不要把用户配置、账号、节点或备份提交到仓库
+- 直接维护 `%APPDATA%\Aurora Slim\box-settings.json` 的 `bypass_apps.excluded_processes`，按明确需求修改 `enabled`。保留网站、包名及其他设置。无需界面自动化，不使用内存注入、常驻维护器或登录启动项
+- 写入后区分已保存和已生效。重连后用 `verify` 核对官方回环控制器的 `/rules`，需要检查实际流量时附加 `--connections`。找不到官方字段时停止写入
+- 不要输出完整配置或连接明细，不要把用户配置、账号、节点或备份提交到仓库
 
 ### `skills/gh-issue-comment-monitor`
 

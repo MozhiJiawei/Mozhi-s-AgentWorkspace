@@ -13,10 +13,10 @@ skills:
       entry: docs/skills/aurora-tun-bypass/index.md
       skill_manifest: docs.manifest.yml
     docs_review:
-      source_fingerprint: sha256:431be0fc810a57de9d7ef1fea0cc15b402c99846c58a99ba404da8a7f48edca3
-      reviewed_at: "2026-10-16"
+      source_fingerprint: sha256:622eb0fdfc95cc78f48c831c39c46ee66d1cd48c870bb86cebbce43f6cb6e60f
+      reviewed_at: "2026-12-24"
       reviewed_by: agent
-      note: 已复核四类资料、维护器运行边界、依赖检查和合成配置示例；真实配置与持久化效果仍须逐任务授权验收。
+      note: 已复核官方绕过名单的预演、备份、恢复、依赖检查、合成示例和重连后验证流程。
 
   gh-issue-comment-monitor:
     path: skills/gh-issue-comment-monitor

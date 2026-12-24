@@ -7,22 +7,18 @@ skills:
   aurora-tun-bypass:
     path: skills/aurora-tun-bypass
     dependency_review:
-      source_fingerprint: sha256:0ab0a12794156466f2f42414672b83b5eedcffd2c4c21dac99c6264137f718de
-      reviewed_at: "2026-10-16"
+      source_fingerprint: sha256:8d2770413f0a20c68b3da1a3c08380129d08873e76c8a525e54b37c0143c6b38
+      reviewed_at: "2026-12-24"
       reviewed_by: agent
-      note: Windows/Python/cryptography support the local CLI; frida, compatible running Aurora, loopback APIs and writable HKCU Run are needed for the persistent memory hook. The verifier checks platform, module discovery (only installed-local Frida fallback is actually imported), and default config existence/readability; it does not test Python minimum version, hook/API/HKCU access, decryption, or persistence. Initial package acquisition may require PyPI; no Aurora credentials are required.
+      note: Python standard library only. Self-check verifies Windows, Python, readable official settings and the bypass schema. Controller address issues produce a warning. File writes and live routing require separate verification.
     windows:
-      python_packages:
-        - cryptography
-        - frida
+      python_packages: []
       external:
         - Python 3.10 or newer
-        - Windows installation of Aurora Slim with a local config file
-        - Running compatible Aurora.exe and process attach permission for memory-hook operations
-        - Aurora loopback control and active-rule APIs for memory-hook refresh and verification
-        - Writable current-user HKCU Run and local installation directory for persistent-hook installation
+        - Official Aurora Slim box-settings.json with bypass_apps.enabled and excluded_processes
+        - Write access to the output directory for previews and to the configuration directory for apply
       optional:
-        - network access to PyPI for initial Frida acquisition
+        - Running Aurora Slim with a loopback controller for verify and connection sampling
       verify:
         - python skills/aurora-tun-bypass/verify_dependencies.py
     macos:

@@ -97,7 +97,7 @@ Skill 子仓负责：
 
 | Skill | 用途 |
 | --- | --- |
-| `aurora-tun-bypass` | 修改 Aurora Slim 的进程直连规则，让指定 Windows 应用绕过 TUN 代理并保留其他流量的代理兜底。 |
+| `aurora-tun-bypass` | 直接维护 Aurora Slim 官方「绕过应用」名单，预演并备份配置，重连后核对进程直连规则。 |
 | `ppt-deep-search` | 先由用户确认来源，再抓取或解析材料，交付 Source Understanding HTML 报告。 |
 | `web-article-capture` | 抓取网页正文文本和原始正文图片，生成下游可复用的 source package。 |
 | `html-report-gen` | 从论文、技术文档或解析材料制作可滚动阅读的 HTML 分析报告。 |
@@ -114,8 +114,8 @@ Skill 子仓负责：
 
 ### `skills/aurora-tun-bypass`
 
-- `请用 aurora-tun-bypass 把梦幻西游排除在 Aurora 的 TUN 全局代理外，但保留 ChatGPT 走代理；先识别进程名，再备份并修改规则。`
-- `请只检查 Aurora 当前的 TUN 进程直连规则，不要修改配置。`
+- `请用 aurora-tun-bypass 把梦幻西游加入 Aurora 官方绕过应用，先核对进程名并预演，备份后写入，保留已有名单和网站。`
+- `请核对 Aurora 官方绕过名单和当前生效的进程直连规则，只检查，不修改配置。`
 
 ### `skills/gh-issue-comment-monitor`
 
