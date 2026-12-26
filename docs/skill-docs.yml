@@ -55,7 +55,7 @@ skills:
       entry: docs/skills/create-single-page-tech-report/index.md
       skill_manifest: docs.manifest.yml
     docs_review:
-      source_fingerprint: sha256:87cca5fa6ae381672ca927e3308a8acc884a63c94d2ee9f8a764122ff2e5b006
+      source_fingerprint: sha256:6dedd59197e914d293f3e6622c7a7fcdc8711184bd8843e2c238d98ab3a77d73
       reviewed_at: "2026-11-28"
       reviewed_by: agent
       note: 已复核独立中文文案审校的执行顺序、角色分工及运行依赖，重查标准宽屏与结构校验的适用范围。

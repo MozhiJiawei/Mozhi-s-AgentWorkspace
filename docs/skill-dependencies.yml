@@ -75,7 +75,7 @@ skills:
   create-single-page-tech-report:
     path: skills/create-single-page-tech-report
     dependency_review:
-      source_fingerprint: sha256:3e28451004b99fc88ae43805a1ebaa7bc7f1a5a25b5eb33568103123f219a6d9
+      source_fingerprint: sha256:9bc7e13b314ee2da59f09df6f4397cbfe0d225377ce38e3499773c2a6760e94b
       reviewed_at: "2026-11-28"
       reviewed_by: agent
       note: The PPTX normalization and validation scripts use the Python standard library. Report delivery requires editable PowerPoint creation and rendering, independent delegation with no inherited context, and access to the pinned Humanizer-zh instructions. ImageGen is optional.
