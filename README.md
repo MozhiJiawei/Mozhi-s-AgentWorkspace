@@ -101,7 +101,7 @@ Skill 子仓负责：
 | `ppt-deep-search` | 先由用户确认来源，再抓取或解析材料，交付 Source Understanding HTML 报告。 |
 | `web-article-capture` | 抓取网页正文文本和原始正文图片，生成下游可复用的 source package。 |
 | `html-report-gen` | 从论文、技术文档或解析材料制作可滚动阅读的 HTML 分析报告。 |
-| `create-single-page-tech-report` | 将技术论文、技术进展或技术新闻制作成严格一页、证据驱动、可编辑的中文 PowerPoint 技术洞察。 |
+| `create-single-page-tech-report` | 根据论文、技术新闻、访谈或文案制作和修订一页可编辑的中文 PowerPoint，用原图或自绘技术图讲清问题、方法与证据。 |
 | `grobid-docling-pdf` | 将论文或技术 PDF 解析成结构化 XML 和图表图片。 |
 | `gh-issue-comment-monitor` | 增量监控 GitHub Issue 评论。 |
 | `send-qq-email` | 通过 QQ 邮箱 SMTP 发送或 dry-run 邮件，并生成快照。 |
@@ -131,6 +131,7 @@ Skill 子仓负责：
 
 - `请把这篇论文按问题、方法、效果整理成一页中文技术洞察 PPT，优先使用论文原图，并交付可编辑 PPTX、预览图和校验摘要。`
 - `请把这份技术发布材料做成一页事件快报，用一句话标题总结事件，突出量化结果，并在底部给出面向技术决策者的洞察启示。`
+- `请根据这份没有配图的技术提纲做一页可编辑的中文 PPT，画出关键机制，让听众看懂方案解决了什么问题。`
 
 ### `skills/ppt-deep-search`
 

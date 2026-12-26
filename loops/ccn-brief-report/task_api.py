@@ -202,7 +202,7 @@ def validate_artifact_url(value: str, config: dict[str, Any]) -> str:
     parsed = urlsplit(value)
     expected_prefix = expected.path.rstrip("/") + "/tree/main/"
     decoded_path = unquote(parsed.path)
-    iri_path = decode_non_ascii_percent_escapes(parsed.path)
+    iri_path = decode_non_ascii_percent_escapes(parsed.path).replace(" ", "%20")
     relative_path = decoded_path[len(expected_prefix):] if decoded_path.startswith(expected_prefix) else ""
     path_segments = relative_path.split("/")
     if (
@@ -245,7 +245,7 @@ def validate_download_url(
     )
     expected_query = [("download", "true")] if is_html else [("download", "1")]
     decoded_path = unquote(parsed.path)
-    iri_path = decode_non_ascii_percent_escapes(parsed.path)
+    iri_path = decode_non_ascii_percent_escapes(parsed.path).replace(" ", "%20")
     relative_path = decoded_path[len(expected_prefix):] if decoded_path.startswith(expected_prefix) else ""
     path_segments = relative_path.split("/")
     expected_parent = report_relative_path(artifact_url, config)
@@ -401,13 +401,15 @@ def cmd_complete(args: argparse.Namespace) -> int:
             raise DeliverableValidationError("目录URL与实际归档目录不一致")
     except (ValueError, DeliverableValidationError) as exc:
         raise TaskAPIError(f"任务分类或目录校验失败：{exc}") from exc
-    task = submit_result(
-        base_url=api_base(config),
-        key=api_key(credentials),
-        task_id=task_id,
-        artifact_urls=artifact_urls,
-        timeout=timeout,
-    )
+    task = current_task
+    if not result_matches(task, artifact_urls):
+        task = submit_result(
+            base_url=api_base(config),
+            key=api_key(credentials),
+            task_id=task_id,
+            artifact_urls=artifact_urls,
+            timeout=timeout,
+        )
     record = local_state.record_completed_task(
         local_state.runtime_root(args) / "state.json",
         task_id=task_id,

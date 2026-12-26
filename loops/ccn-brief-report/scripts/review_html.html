@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCN 快报审阅</title>
+<style>
+  :root { color-scheme: light; --ink:#17252f; --muted:#536572; --accent:#135b78; --line:#dce4e8; --rail:#f4f7f8 }
+  * { box-sizing:border-box }
+  [hidden] { display:none!important }
+  body { margin:0; color:var(--ink); background:#fff; font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif }
+  button,input,select,textarea { font:inherit; color:inherit }
+  a { color:var(--accent) }
+  button { cursor:pointer }
+  :focus-visible { outline:2px solid #087297; outline-offset:3px }
+  .layout { display:grid; grid-template-columns:260px minmax(0,1fr); min-height:100vh }
+  aside { position:sticky; top:0; align-self:start; height:100vh; display:flex; flex-direction:column; padding:22px 16px 14px; background:var(--rail); border-right:1px solid var(--line) }
+  .brand { font-size:19px; font-weight:700; margin:0 6px }
+  .count { color:var(--muted); margin:1px 6px 14px }
+  nav { flex:1; overflow:auto; border-top:1px solid var(--line); padding:10px 2px }
+  nav details { margin:2px 0 }
+  nav details details { padding-left:12px }
+  nav summary { cursor:pointer; padding:5px 3px; overflow-wrap:anywhere }
+  nav > details > summary { font-weight:700 }
+  nav details details > summary { color:var(--muted); font-size:14px }
+  nav a { display:block; padding:6px 7px; margin:2px 0 2px 12px; border-radius:5px; text-decoration:none; color:var(--ink); line-height:1.42; overflow-wrap:anywhere; border-left:3px solid transparent }
+  nav a:hover, nav a[aria-current="page"] { background:#e4eef2; color:#124b64 }
+  nav a[aria-current="page"] { border-color:#197695; font-weight:700 }
+  .batch-link { padding:10px 6px 0; border-top:1px solid var(--line) }
+  main { padding:16px clamp(12px,1.5vw,24px) 44px; width:100%; min-width:0 }
+  #breadcrumbs { font-size:14px; color:var(--muted); margin:0 0 6px }
+  h1 { font-size:clamp(22px,2.4vw,32px); line-height:1.32; margin:0 0 9px; overflow-wrap:anywhere }
+  h2 { font-size:20px; margin:0 0 10px }
+  .metadata { display:flex; flex-wrap:wrap; gap:5px 16px; align-items:center; color:var(--muted); margin:0 0 9px }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border-bottom:1px solid var(--line) }
+  .tabs { display:flex; gap:6px }
+  .tabs button { background:none; border:0; border-bottom:3px solid transparent; padding:8px 12px; color:var(--muted) }
+  .tabs button[aria-selected="true"] { border-color:#176d8b; color:#124b64; font-weight:700 }
+  .action { border:1px solid var(--line); border-radius:5px; padding:5px 10px; background:white; text-decoration:none }
+  .primary { background:#145c77; color:#fff; border-color:#145c77 }
+  .preview { margin-top:8px; border:1px solid var(--line); border-radius:7px; overflow:hidden; background:#f8fafb }
+  iframe { display:block; width:100%; min-height:360px; height:var(--preview-fit-height, 78dvh); border:0; background:white }
+  .preview-actions, .slide-tools { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px }
+  .slide { overflow:auto; background:#eff2f4 }
+  .slide.actual { max-height:77vh }
+  .slide img { display:block; width:auto; height:auto; max-width:100%; max-height:var(--preview-fit-height, 55dvh); margin-inline:auto }
+  .slide.actual img { width:1920px; max-width:none; max-height:none; margin-inline:0 }
+  .focus-preview { position:fixed; z-index:5; inset:0; width:100%; height:100%; background:#111b22 }
+  .focus-preview .preview { height:100%; margin:0; border:0; border-radius:0 }
+  .focus-preview iframe { height:100%; min-height:0 }
+  .focus-preview .slide { height:100%; max-height:none; background:#111b22 }
+  .focus-preview .slide img { width:100%; height:100%; max-width:none; max-height:none; object-fit:contain }
+  .exit-focus { position:absolute; z-index:1; top:10px; right:12px; background:white; box-shadow:0 2px 8px #14243238 }
+  body.preview-focused { overflow:hidden }
+  body.preview-focused aside, body.preview-focused #review, body.preview-focused #document > :not(#preview-stage) { display:none }
+  .editor, #batch { margin-top:26px; padding-top:19px; border-top:1px solid var(--line) }
+  .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px; margin:10px 0 }
+  label { display:grid; gap:5px }
+  input,select,textarea { width:100%; min-width:0; background:white; border:1px solid #9dadb8; border-radius:5px; padding:8px }
+  textarea { resize:vertical }
+  .menu { display:none }
+  @media (max-width:760px) {
+    .layout { display:block }
+    aside { z-index:2; display:grid; grid-template-columns:1fr auto; gap:2px 10px; height:auto; padding:10px 12px; border-right:0; border-bottom:1px solid var(--line) }
+    .brand { align-self:center; margin:0 }
+    .count { display:none }
+    aside nav { display:none; grid-column:1 / -1; max-height:55vh }
+    aside.open nav { display:block }
+    .batch-link { grid-column:1 / -1; border:0; padding:0 }
+    .menu { display:block }
+    main { padding-top:16px }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside id="sidebar">
+    <p class="brand">CCN 快报审阅</p>
+    <button class="action menu" id="menu" type="button" aria-controls="navigation" aria-expanded="false">分类大纲</button>
+    <p class="count" id="count"></p>
+    <nav id="navigation" aria-label="当前归档分类"></nav>
+    <div class="batch-link"><a href="#batch">批次结论</a></div>
+  </aside>
+  <main>
+    <section id="document" aria-labelledby="title">
+      <p id="breadcrumbs" aria-label="当前归档分类"></p>
+      <h1 id="title"></h1>
+      <div class="metadata"><span id="constraint" hidden></span><a id="source" target="_blank" rel="noopener">任务来源</a><a id="readme" download>下载 README</a></div>
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="交付件预览">
+          <button type="button" id="html-tab" role="tab" aria-controls="html-panel">HTML 报告</button>
+          <button type="button" id="ppt-tab" role="tab" aria-controls="ppt-panel">PPT 预览</button>
+        </div>
+        <div class="preview-actions">
+          <div class="slide-tools" id="slide-tools" hidden><button class="action" id="zoom" type="button" aria-pressed="false">实际大小</button><a class="action" id="pptx" download>下载 PPTX</a></div>
+          <a id="edit-link" href="#editor">分类与批注</a>
+          <button class="action" id="fullscreen" type="button">全屏预览</button>
+        </div>
+      </div>
+      <div id="preview-stage">
+        <button class="action exit-focus" id="exit-fullscreen" type="button" hidden>退出全屏 <kbd>Esc</kbd></button>
+        <section class="preview" id="html-panel" role="tabpanel" aria-labelledby="html-tab">
+          <iframe id="report" title="HTML 报告正文" sandbox="allow-scripts"></iframe>
+        </section>
+        <section class="preview" id="ppt-panel" role="tabpanel" aria-labelledby="ppt-tab" hidden>
+          <div class="slide" id="slide" tabindex="0" aria-label="PPT 放映画面"><img id="image" width="1920" height="1080" alt=""></div>
+        </section>
+      </div>
+    </section>
+    <form id="review">
+      <section class="editor" id="editor" aria-labelledby="editor-title">
+        <h2 id="editor-title">分类与批注</h2>
+        <div id="editors"></div>
+      </section>
+      <section id="batch">
+        <h2>批次结论</h2>
+        <div class="fields">
+          <label>结论<select id="conclusion" required><option value="">请选择</option><option>通过</option><option>修改后再审</option></select></label>
+          <label>审核人<input id="reviewer" required maxlength="100"></label>
+          <label>审核日期<input id="review-date" type="date" required></label>
+        </div>
+        <label>批次批注<textarea id="batch-note" rows="3"></textarea></label>
+        <p><button class="action primary" type="submit">导出审阅决定</button></p>
+        <output id="status" aria-live="polite"></output>
+      </section>
+    </form>
+  </main>
+</div>
+<script type="application/json" id="review-model">__REVIEW_MODEL__</script>
+<script>
+  const model = JSON.parse(document.getElementById('review-model').textContent);
+  const get = id => document.getElementById(id);
+  const element = (tag, text = '') => Object.assign(document.createElement(tag), {textContent:text});
+  const form = get('review'), status = get('status'), menu = get('menu'), sidebar = get('sidebar');
+  const storageKey = 'ccn-review:' + model.manifest_sha256;
+  let draft;
+  try { draft = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+  function field(label, control) {
+    const node = element('label', label);
+    node.append(control);
+    return node;
+  }
+  const allowed = (card, category) => !card.constraint || category === card.constraint ||
+    (!card.constraint.includes('/') && category.startsWith(card.constraint + '/'));
+
+  const navigation = get('navigation'), groups = new Map();
+  function group(parent, name) {
+    const details = element('details');
+    details.open = true;
+    details.append(element('summary', name));
+    parent.append(details);
+    return details;
+  }
+  get('count').textContent = model.cards.length + ' 项任务';
+  const controls = model.cards.map(card => {
+    const [primaryName, secondaryName] = card.category.split('/');
+    if (!groups.has(primaryName)) {
+      groups.set(primaryName, {node:group(navigation, primaryName), children:new Map()});
+    }
+    const primaryGroup = groups.get(primaryName);
+    let parent = primaryGroup.node;
+    if (secondaryName) {
+      if (!primaryGroup.children.has(secondaryName)) {
+        primaryGroup.children.set(secondaryName, group(parent, secondaryName));
+      }
+      parent = primaryGroup.children.get(secondaryName);
+    }
+    const jump = element('a', card.number + '　' + card.short_title);
+    jump.title = card.topic;
+    jump.href = '#task-' + card.number;
+    parent.append(jump);
+
+    const editor = element('div'), primary = element('select'), secondary = element('select'), note = element('textarea');
+    editor.hidden = true;
+    note.rows = 3;
+    primary.add(new Option('保留当前分类', ''));
+    for (const category of Object.keys(model.registry)) {
+      if (allowed(card, category) || model.registry[category].some(child => allowed(card, category + '/' + child))) {
+        primary.add(new Option(category, category));
+      }
+    }
+    function refresh() {
+      const value = primary.value;
+      const requiresSecondary = Boolean(value && !allowed(card, value));
+      const label = !value ? '保留当前分类' : requiresSecondary ? '请选择二级' : '仅一级（综述）';
+      secondary.replaceChildren(new Option(label, ''));
+      secondary.disabled = !value;
+      for (const child of model.registry[value] || []) {
+        if (allowed(card, value + '/' + child)) secondary.add(new Option(child, child));
+      }
+      secondary.required = requiresSecondary;
+    }
+    const saved = draft?.tasks?.find(task => task.task_id === card.id);
+    primary.value = saved?.primary || '';
+    refresh();
+    secondary.value = saved?.secondary || '';
+    note.value = saved?.note || '';
+    primary.addEventListener('change', refresh);
+    const fields = element('div');
+    fields.className = 'fields';
+    fields.append(field('一级分类', primary), field('二级分类', secondary));
+    editor.append(fields, field('任务批注', note));
+    get('editors').append(editor);
+    return {card, jump, editor, primary, secondary, note};
+  });
+  for (const [primary, children] of Object.entries(model.registry)) {
+    const current = groups.get(primary);
+    if (!current) continue;
+    navigation.append(current.node);
+    for (const child of children) {
+      if (current.children.has(child)) current.node.append(current.children.get(child));
+    }
+  }
+
+  let active = null, view = 'html';
+  const report = get('report'), image = get('image'), zoom = get('zoom'), slide = get('slide');
+  const stage = get('preview-stage'), fullscreen = get('fullscreen'), exitFullscreen = get('exit-fullscreen');
+  const tabs = [get('html-tab'), get('ppt-tab')];
+  function fitPreview() {
+    if (stage.classList.contains('focus-preview')) return;
+    const top = get(view + '-panel').getBoundingClientRect().top + window.scrollY;
+    const viewport = window.visualViewport?.height ?? window.innerHeight;
+    stage.style.setProperty('--preview-fit-height', Math.max(120, Math.floor(viewport - top - 14)) + 'px');
+  }
+  function setZoom(actual) {
+    slide.classList.toggle('actual', actual);
+    zoom.textContent = actual ? '适合窗口' : '实际大小';
+    zoom.setAttribute('aria-pressed', String(actual));
+    if (!actual) slide.scrollTo(0, 0);
+    fitPreview();
+  }
+  function showView(next) {
+    view = next;
+    get('slide-tools').hidden = view !== 'ppt';
+    for (const kind of ['html', 'ppt']) {
+      const selected = kind === view;
+      const tab = get(kind + '-tab');
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      get(kind + '-panel').hidden = !selected;
+    }
+    if (!active) return;
+    const {card} = active;
+    if (view === 'html' && report.getAttribute('src') !== card.files['.html']) {
+      report.src = card.files['.html'];
+      report.title = card.topic + ' · HTML 正文';
+    }
+    if (view === 'ppt' && image.getAttribute('src') !== card.files['.png']) {
+      image.src = card.files['.png'];
+      image.alt = card.topic + '的幻灯片预览';
+      setZoom(false);
+    }
+    fitPreview();
+  }
+  function setFocused(on) {
+    stage.classList.toggle('focus-preview', on);
+    document.body.classList.toggle('preview-focused', on);
+    exitFullscreen.hidden = !on;
+    if (on) exitFullscreen.focus({preventScroll:true});
+    else {
+      fullscreen.focus({preventScroll:true});
+      fitPreview();
+    }
+  }
+  fullscreen.addEventListener('click', async () => {
+    try { await stage.requestFullscreen(); } catch { setFocused(true); }
+  });
+  function closeFullscreen() {
+    if (document.fullscreenElement === stage) document.exitFullscreen();
+    else setFocused(false);
+  }
+  exitFullscreen.addEventListener('click', closeFullscreen);
+  document.addEventListener('fullscreenchange', () => setFocused(document.fullscreenElement === stage));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && stage.classList.contains('focus-preview')) closeFullscreen();
+  });
+  function selectTask(item) {
+    if (active === item) return;
+    if (active) {
+      active.editor.hidden = true;
+      active.jump.removeAttribute('aria-current');
+    }
+    active = item;
+    item.editor.hidden = false;
+    item.jump.setAttribute('aria-current', 'page');
+    for (let node = item.jump.parentElement; node !== navigation; node = node.parentElement) {
+      if (node.tagName === 'DETAILS') node.open = true;
+    }
+    const {card} = item;
+    get('breadcrumbs').textContent = card.category.split('/').join('  /  ');
+    get('title').textContent = card.number + '　' + card.topic;
+    get('constraint').hidden = !card.constraint;
+    get('constraint').textContent = card.constraint ? 'API 指定分类：' + card.constraint : '';
+    get('source').href = card.source;
+    get('readme').href = card.files['.md'];
+    get('pptx').href = card.files['.pptx'];
+    setMenu(false);
+    showView(view);
+  }
+  function setMenu(open) {
+    sidebar.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', String(open));
+  }
+  menu.addEventListener('click', () => setMenu(!sidebar.classList.contains('open')));
+  function followHash() {
+    const task = controls.find(item => item.jump.hash === location.hash);
+    if (task && task !== active) {
+      selectTask(task);
+      window.scrollTo(0, 0);
+    }
+  }
+  navigation.addEventListener('click', event => {
+    const anchor = event.target.closest('a');
+    if (anchor && active?.jump === anchor) {
+      setMenu(false);
+      window.scrollTo(0, 0);
+    }
+  });
+  window.addEventListener('hashchange', followHash);
+  for (const [index, tab] of tabs.entries()) {
+    const select = () => showView(index === 0 ? 'html' : 'ppt');
+    tab.addEventListener('click', select);
+    tab.addEventListener('keydown', event => {
+      const target = {ArrowLeft:1-index, ArrowRight:1-index, Home:0, End:1}[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      tabs[target].click();
+      tabs[target].focus();
+    });
+  }
+  zoom.addEventListener('click', () => setZoom(!slide.classList.contains('actual')));
+  window.addEventListener('resize', fitPreview);
+  window.visualViewport?.addEventListener('resize', fitPreview);
+  const layoutObserver = new ResizeObserver(fitPreview);
+  for (const target of [get('title'), sidebar, fullscreen.closest('.toolbar')]) layoutObserver.observe(target);
+  followHash();
+  if (!active) selectTask(controls[0]);
+
+  const conclusion = get('conclusion'), reviewer = get('reviewer'), reviewDate = get('review-date'), batchNote = get('batch-note');
+  conclusion.value = draft?.conclusion || '';
+  reviewer.value = draft?.reviewer || '';
+  reviewDate.value = draft?.review_date || '';
+  batchNote.value = draft?.note || '';
+  function decision() {
+    return {schema:1, manifest_sha256:model.manifest_sha256, conclusion:conclusion.value,
+      reviewer:reviewer.value.trim(), review_date:reviewDate.value, note:batchNote.value.trim(),
+      tasks:controls.map(({card, primary, secondary, note}) => ({
+        task_id:card.id, primary:primary.value, secondary:secondary.value, note:note.value.trim()
+      }))};
+  }
+  form.addEventListener('input', () => {
+    try { localStorage.setItem(storageKey, JSON.stringify(decision())); } catch {}
+  });
+  form.addEventListener('invalid', event => {
+    const item = controls.find(entry => entry.editor.contains(event.target));
+    if (item) selectTask(item);
+  }, true);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = decision();
+    if (!data.reviewer || (data.conclusion === '修改后再审' && !data.note && !data.tasks.some(task => task.note || task.primary))) {
+      status.value = '请填写审核人，并说明需要修改的内容。';
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}));
+    const download = element('a');
+    download.href = url;
+    download.download = 'ccn-review-' + model.manifest_sha256.slice(0, 12) + '.json';
+    download.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.value = '已导出。请将 JSON 交回本会话。';
+  });
+</script>
+</body>
+</html>

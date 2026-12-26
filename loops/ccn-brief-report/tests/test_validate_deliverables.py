@@ -34,8 +34,11 @@ class ValidateDeliverablesTests(unittest.TestCase):
             (report / html_name).write_text("html", encoding="utf-8")
         if include_pptx:
             (report / pptx_name).write_bytes(b"pptx")
+        png_name = f"{basename}.png"
+        (report / png_name).write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
         links = (
             f"- [{html_name}](./{html_name})\n- [{pptx_name}](./{pptx_name})\n"
+            f"- [{png_name}](./{png_name})\n"
             if readme_links
             else "- [wrong.html](./wrong.html)\n"
         )
@@ -105,6 +108,20 @@ class ValidateDeliverablesTests(unittest.TestCase):
             root = Path(directory)
             self.make_report(root, "TASK-1", include_pptx=False)
             self.assertTrue(any("PPTX" in error for error in self.validate_one(root).errors))
+
+    def test_rejects_missing_misnamed_or_invalid_preview(self):
+        for kind in ("missing", "misnamed", "invalid"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                report = self.make_report(root, "TASK-1", "Alpha-方法")
+                preview = report / "Alpha-方法.png"
+                if kind == "missing":
+                    preview.unlink()
+                elif kind == "misnamed":
+                    preview.rename(report / "other.png")
+                else:
+                    preview.write_bytes(b"not a PNG")
+                self.assertTrue(any("预览" in error for error in self.validate_one(root).errors))
 
     def test_cli_loads_work_queue(self):
         with tempfile.TemporaryDirectory() as directory:

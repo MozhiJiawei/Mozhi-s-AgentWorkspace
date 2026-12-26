@@ -36,6 +36,12 @@
 - 只要任一门禁失败，就不要提交，先修复失败项。
 - 具体门禁项由 `scripts/pre_commit_gate.py` 统一编排；不要绕过这个入口单独挑选运行。
 
+## PowerPoint 正文页参考线
+
+在本工作区新建或改版 PPT 时，单页和多页的正文页都遵循 [PPT 参考线](skills/create-single-page-tech-report/references/layout.md#正文页参考线)。标题在上横线以上，正文、图表、洞察和来源全部位于上横线以下、左右及底部边界以内。可复制 `skills/create-single-page-tech-report/assets/PPT模板.pptx` 作为底稿。保留用户指定的修订范围和封面、目录、封底等专用版式。
+
+单页技术汇报使用下方完整 Skill。其他 PPT 仅复用参考线规则，交付前运行 `python skills/create-single-page-tech-report/scripts/validate_single_page_report.py <pptx-path> --guides-only`，含专用版式时用 `--slides 3-8,10-12` 这样的实际正文页码范围。配合逐页渲染检查，不把多页稿限制成单页。
+
 ## Registered Skills
 
 ### `skills/aurora-tun-bypass`
@@ -94,7 +100,7 @@
 
 - 加载路径：`skills/create-single-page-tech-report/SKILL.md`
 - skill 名称：`create-single-page-tech-report`
-- 主要用途：把技术论文、技术进展、技术结果或技术新闻材料制作成严格一页、证据驱动、可编辑的中文 PowerPoint 技术洞察汇报
+- 主要用途：将技术论文、技术进展、新闻访谈、提纲或文案制作或修订为严格一页的可编辑中文 PowerPoint 技术洞察汇报，按材料选用原图或自绘技术图
 
 当任务满足以下任一条件时，agent 应加载并使用这个 skill：
 

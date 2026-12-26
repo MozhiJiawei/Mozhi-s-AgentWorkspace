@@ -41,7 +41,7 @@ skills:
       entry: docs/skills/html-report-gen/index.md
       skill_manifest: docs.manifest.yml
     docs_review:
-      source_fingerprint: sha256:0a41ec84f7279ef378595c02b40c752c38805bfd59e1de583871d43e00a1531d
+      source_fingerprint: sha256:faee0ee89d4f396d8eb70d31a023212b1c5c7262b465472204d121d4a7161fc7
       reviewed_at: "2026-11-28"
       reviewed_by: agent
       note: 初始接入。子仓已有四个文档入口，能力展示、使用方式和架构概览为占位，依赖说明为骨架。运行方式以子仓 SKILL.md 为准。
@@ -55,10 +55,10 @@ skills:
       entry: docs/skills/create-single-page-tech-report/index.md
       skill_manifest: docs.manifest.yml
     docs_review:
-      source_fingerprint: sha256:87cca5fa6ae381672ca927e3308a8acc884a63c94d2ee9f8a764122ff2e5b006
-      reviewed_at: "2026-11-28"
+      source_fingerprint: sha256:c097a82bfd96ed4051dde06a4ea37b88ac39f7359bd91d94bf5b1e8bc6a2a548
+      reviewed_at: "2026-12-25"
       reviewed_by: agent
-      note: 已复核独立中文文案审校的执行顺序、角色分工及运行依赖，重查标准宽屏与结构校验的适用范围。
+      note: 已复核单页底稿、参考线恢复与越界校验、多页稿检查、技术图与色板、独立审校流程、历史案例和六题前测的离线核验入口。
 
   ppt-deep-search:
     path: skills/ppt-deep-search

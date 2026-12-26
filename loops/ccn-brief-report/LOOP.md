@@ -10,7 +10,7 @@
 
 完成条件：
   - 每条新生成报告的记录由报告子 agent 交付 `html-report-gen/index.html`、`AST.md`、相对路径资源、实际引用的来源和实测结果，由主 agent 验收。
-  - 每条记录的正式交付件必须包含可离线打开的 SingleFile HTML 与一页 PPTX。
+  - 每条记录的正式交付件必须包含可离线打开的 SingleFile HTML、一页可编辑 PPTX，以及由该最终 PPTX 导出的 PNG 整页预览。
   - 所有报告都由主agent归档ccn-report，并提PR合入
   - 每条记录都通过API回复结果，通过任务API查询，没有pending的记录
 
@@ -72,12 +72,13 @@ API Key 禁止写入仓库、命令输出、日志、截图、任务产物或 Pu
 ### 3. 交付件说明
 
 - 逐项列出该报告目录内实际归档的正式交付件，并使用相对 Markdown 链接指向文件。
-- 正式交付件统一命名为 `<主题短名>.html` 与 `<主题短名>.pptx`；两个文件的 basename 必须完全一致，仅用扩展名区分交付形态。
+- 正式交付件在同一报告目录内统一命名为 `<主题短名>.html`、`<主题短名>.pptx` 与 `<主题短名>.png`，三个文件的 basename 必须完全一致。
+- PNG 按放映画面从最终交付的 PPTX 导出，保持原画幅并包含整页，宽屏默认 1920×1080。主 agent 打开 PNG 核对内容、清晰度和裁切。PPTX 修订后重新导出对应 PNG。恢复已有 PPTX 交付时，缺图或版本不符则补导 PNG。
 - 主题短名优先使用官方产品名、论文系统名、项目名或公认缩写；不足以区分时追加场景或方法，例如 `RAC-参考感知激活压缩`。
 - 不添加“技术解读报告”“单页技术汇报”等冗余后缀，不包含任务编号、批次日期、空格或 Windows 非法字符，长度必须为 2–60 个字符。
 - 本轮任务之间以及历史 CCN 归档之间不得重名；同一主题再次归档时，追加版本、场景或方法消歧词。
 - 每项说明交付形态及用途，例如 dependency-free SingleFile HTML、可编辑 PPTX 或可演示 PPTX。
-- 不得列入未归档的临时草稿、截图、缓存、日志、QA 中间记录或 `.tmp/` 文件。
+- 不得列入未归档的临时草稿、过程截图、缓存、日志、QA 中间记录或 `.tmp/` 文件。
 
 ### 4. 引用信息源说明
 
@@ -111,6 +112,7 @@ README 模板：
 
 - [<主题短名>.html](./<主题短名>.html)：可离线打开的 SingleFile HTML 技术分析报告。
 - [<主题短名>.pptx](./<主题短名>.pptx)：基于已验收 HTML 总结的一页式可编辑技术洞察 PPTX。
+- [<主题短名>.png](./<主题短名>.png)：最终 PPTX 的整页放映预览，可直接查看。
 
 
 ## 引用信息源说明
@@ -166,7 +168,7 @@ $loopRoot = Join-Path $workRoot 'loop-ccn-brief-report'
 
    若导出器找不到已安装的 SingleFile CLI，将 `SINGLEFILE_NODE` 设为其 `single-file-node.js` 的绝对路径，或在命令中追加 `--single-file-node <安装入口>`。
 
-   保持原始 `html-report-gen/` 内的入口与相对路径资源原位。导出成功后，离线打开 `$archiveOutput/index.html`，核对关键内容、资源和交互，确认刷新和操作控件后动态内容没有重复。发现问题时，修复报告后重新验收和导出。主 agent 确定人类可读且可区分的主题短名，将验收通过的 SingleFile 和 PPTX 以相同 basename 归档，同步更新 README 链接。README 必须完整保留任务信息、列明交付件及带链接的实际引用来源。提交前必须先运行本 Loop 的交付件校验，再运行 `ccn-report` 仓库门禁：
+   保持原始 `html-report-gen/` 内的入口与相对路径资源原位。导出成功后，离线打开 `$archiveOutput/index.html`，核对关键内容、资源和交互，确认刷新和操作控件后动态内容没有重复。发现问题时，修复报告后重新验收和导出。主 agent 确定人类可读且可区分的主题短名，将验收通过的 SingleFile、PPTX 和整页 PNG 以相同 basename 归入同一目录，同步更新 README 链接。README 必须完整保留任务信息、列明交付件及带链接的实际引用来源。提交前必须先运行本 Loop 的交付件校验，再运行 `ccn-report` 仓库门禁：
 
    ```powershell
    python -B loops/ccn-brief-report/validate_deliverables.py `
@@ -176,9 +178,9 @@ $loopRoot = Join-Path $workRoot 'loop-ccn-brief-report'
    ```
 
    交付件校验根据 README 中的精确任务编号映射本轮任务，只强制检查当前工作队列；历史归档不会因旧格式阻塞本轮，但会参与主题短名查重。脚本必须输出逐任务名称映射并达到本轮全部通过；任一失败都不得提交或回传 API。
-5. 按 [Excel 人工审阅规则](references/review-workbook.md) 加载 Spreadsheets skill，使用 `scripts/build_review_workbook.mjs` 为本轮工作队列生成 Excel，并在聊天中交付可打开的本地文件。任务覆盖以队列的精确 `task_id` 为准，不按报告目录日期筛选。必须等待真实人类填写并批准批次结论；主 agent 不得代理此处的人工审批。审批读取失败、分类仍需修改或文件发生变化时，不得提交、推送、创建 PR 或回传 completed。人工分类修订经主 agent 调整归档、README 和链接并重新校验后，生成新审阅版本，再由人类批准；具体命令及异常处理见引用规则。
+5. 按 [HTML 人工审阅规则](references/review-html.md) 使用 `scripts/review_html.py build` 为本轮队列生成离线审阅页，并在聊天中交付本地入口。任务以精确 `task_id` 匹配。人类在页面中预览交付件、选择分类和填写批注，导出并交回审阅决定。明确的聊天批准也可按规则记录到同一快照。需要修改交付件或分类时，主 agent 修订并重新校验后，生成新版本再次送审。
 
-   人工批准当前最终版本，且按规则运行 `review_workbook.py read` 得到本轮 `decisions.json` 的 `status=approved` 后，在 `ccn-report` 中只提交本轮报告相关文件，推送分支并创建 Pull Request；持续跟进 CI、必需检查和评审意见，修复后重新验证，直到 PR 已实际合入默认分支并确认远端存在报告目录。评审修复若改变已审交付件、分类或任务范围，必须重新完成人工审阅。不能把“PR 已创建”“CI 通过”或“可合并”当作完成。
+   人工批准当前最终版本，且运行 `review_html.py read` 得到本轮 `decisions.json` 的 `status=approved` 后，在 `ccn-report` 中只提交本轮报告相关文件，推送分支并创建 Pull Request；持续跟进 CI、必需检查和评审意见，修复后重新验证，直到 PR 已实际合入默认分支并确认远端存在报告目录。评审修复若改变已审交付件、分类或任务范围，必须重新完成人工审阅。不能把“PR 已创建”“CI 通过”或“可合并”当作完成。
 6. 合入确认后，只使用 `task_api.py complete` 完成结果回传、服务端对账和本地状态落盘，不由 agent 手工拼 POST 或单独调用 `local_state.py mark`：
 
    ```powershell

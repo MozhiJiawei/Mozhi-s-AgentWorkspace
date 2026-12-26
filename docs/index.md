@@ -32,7 +32,7 @@ features:
 | [aurora-tun-bypass](/skills/aurora-tun-bypass/) | 管理 Aurora Slim 官方绕过应用名单，备份配置并验证重连后的进程直连规则。 |
 | [ppt-deep-search](/skills/ppt-deep-search/) | 先由用户确认来源，再抓取或解析材料，交付 Source Understanding HTML 报告。 |
 | [html-report-gen](/skills/html-report-gen/) | 从论文、技术文档或解析材料制作可滚动阅读的 HTML 分析报告。 |
-| [create-single-page-tech-report](/skills/create-single-page-tech-report/) | 将技术论文、技术进展或技术新闻制作成严格一页、证据驱动、可编辑的中文 PowerPoint 技术洞察。 |
+| [create-single-page-tech-report](/skills/create-single-page-tech-report/) | 根据论文、技术新闻、访谈或文案制作和修订一页可编辑的中文 PowerPoint，用原图或自绘技术图讲清问题、方法与证据。 |
 | [gh-issue-comment-monitor](/skills/gh-issue-comment-monitor/) | 增量读取 GitHub Issue 新评论，避免重复加载完整讨论历史。 |
 | [grobid-docling-pdf](/skills/grobid_pdf_skill/) | 解析论文或技术 PDF，输出结构化 XML、图表图片和可追踪中间结果。 |
 | [send-qq-email](/skills/send-qq-email/) | 通过 QQ 邮箱 SMTP dry-run 或发送邮件，并生成 `.eml` 快照。 |

@@ -402,6 +402,7 @@ class TaskAPITests(unittest.TestCase):
         self.assertEqual(unicode_url, task_api.validate_artifact_url(encoded, config))
         reserved = "https://github.com/MozhiJiawei/ccn-report/tree/main/type/report%20name%2Fpart"
         self.assertEqual(reserved, task_api.validate_artifact_url(reserved, config))
+        self.assertEqual(reserved, task_api.validate_artifact_url(reserved.replace("%20", " "), config))
         for invalid in (
             "https://example.com/report",
             "https://github.com/MozhiJiawei/ccn-report",
@@ -436,6 +437,15 @@ class TaskAPITests(unittest.TestCase):
                 pptx_url, config, artifact_url=artifact_url, expected_suffix=".pptx"
             ),
         )
+        for url, suffix in ((html_url, ".html"), (pptx_url, ".pptx")):
+            self.assertEqual(
+                url.replace("/project/", "/KV%20Cache/"),
+                task_api.validate_download_url(
+                    url.replace("/project/", "/KV Cache/"), config,
+                    artifact_url=artifact_url.replace("/project/", "/KV%20Cache/"),
+                    expected_suffix=suffix,
+                ),
+            )
         invalid = (
             "https://media.githubusercontent.com/media/MozhiJiawei/ccn-report/refs/heads/main/"
             "type/project/other/report.html?download=true",
@@ -456,10 +466,12 @@ class TaskAPITests(unittest.TestCase):
             report = Path(directory)
             (report / "report.html").write_text("html", encoding="utf-8")
             (report / "report.pptx").write_bytes(b"pptx")
+            (report / "report.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
             (report / "README.md").write_text(
                 "- 任务编号：`TASK-1`\n\n"
                 "- [report.html](./report.html)\n"
-                "- [report.pptx](./report.pptx)\n",
+                "- [report.pptx](./report.pptx)\n"
+                "- [report.png](./report.png)\n",
                 encoding="utf-8",
             )
             args = Mock(

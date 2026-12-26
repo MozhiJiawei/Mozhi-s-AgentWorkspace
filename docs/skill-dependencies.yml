@@ -49,7 +49,7 @@ skills:
   html-report-gen:
     path: skills/html-report-gen
     dependency_review:
-      source_fingerprint: sha256:64568059b2f5bdefcfea8740d9253365fa00548bd700dfdaf7d5bd585c9111ca
+      source_fingerprint: sha256:151fe2640b2d457059778e9841cb53db5a38405ce4fd2396cf56f2fbe6a8353b
       reviewed_at: "2026-11-28"
       reviewed_by: agent
       note: The verifier uses the Python standard library to check bundled offline test fixtures, including the PNG bytes supplied through Git LFS. Report delivery requires browser testing and an independently delegated Humanizer-zh language review with no inherited context.
@@ -75,18 +75,19 @@ skills:
   create-single-page-tech-report:
     path: skills/create-single-page-tech-report
     dependency_review:
-      source_fingerprint: sha256:3e28451004b99fc88ae43805a1ebaa7bc7f1a5a25b5eb33568103123f219a6d9
-      reviewed_at: "2026-11-28"
+      source_fingerprint: sha256:7271f6fdec9c207300ae5c647ef2ec5e4f9b3ef88d0a83c5b693bb47794f7d93
+      reviewed_at: "2026-12-25"
       reviewed_by: agent
-      note: The PPTX normalization and validation scripts use the Python standard library. Report delivery requires editable PowerPoint creation and rendering, independent delegation with no inherited context, and access to the pinned Humanizer-zh instructions. ImageGen is optional.
+      note: Python checks use the standard library, bundled palette and single-slide PPTX template. The optional --forward-tests check reads six local fixtures. Git LFS retrieves paper figures when a checkout contains pointers. Delivery requires an editable presentation runtime, a renderer, independent technical review and a separate final edit using the pinned Humanizer-zh instructions.
     windows:
       python_packages: []
       external:
         - Python 3.10 or newer
         - Agent runtime with editable PowerPoint creation and rendering capabilities
-        - Agent runtime supporting independent delegation and access to the pinned Humanizer-zh instructions
+        - Two independent delegates without inherited context and access to the pinned Humanizer-zh instructions
       optional:
-        - ImageGen for custom explanatory bitmap visuals when source figures are unavailable
+        - ImageGen for visual drafts that the author rebuilds as editable PowerPoint objects
+        - PowerShell and desktop PowerPoint with COM for the bundled preview script
       verify:
         - python skills/create-single-page-tech-report/verify_dependencies.py
     macos:
@@ -94,9 +95,9 @@ skills:
       external:
         - Python 3.10 or newer
         - Agent runtime with editable PowerPoint creation and rendering capabilities
-        - Agent runtime supporting independent delegation and access to the pinned Humanizer-zh instructions
+        - Two independent delegates without inherited context and access to the pinned Humanizer-zh instructions
       optional:
-        - ImageGen for custom explanatory bitmap visuals when source figures are unavailable
+        - ImageGen for visual drafts that the author rebuilds as editable PowerPoint objects
       verify:
         - python skills/create-single-page-tech-report/verify_dependencies.py
 

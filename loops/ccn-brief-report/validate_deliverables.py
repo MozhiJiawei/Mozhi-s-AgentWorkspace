@@ -33,7 +33,7 @@ WINDOWS_RESERVED_NAMES = {
 ILLEGAL_WINDOWS_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 DATE_TOKEN = re.compile(r"(?:19|20)\d{2}(?:[-_.]?\d{2}){1,2}")
 README_TASK_ID = re.compile(r"(?m)^\s*-?\s*任务编号[：:]\s*`?([^`\s]+)`?\s*$")
-DELIVERABLE_LINK = re.compile(r"\[([^\]\r\n]+)\]\(\./(.+?\.(?:html|pptx))\)", re.IGNORECASE)
+DELIVERABLE_LINK = re.compile(r"\[([^\]\r\n]+)\]\(\./(.+?\.(?:html|pptx|png))\)", re.IGNORECASE)
 
 
 class DeliverableValidationError(RuntimeError):
@@ -124,13 +124,14 @@ def deliverable_files(report_dir: Path, suffix: str) -> list[Path]:
     )
 
 
-def validate_readme_links(readme: Path, html_name: str, pptx_name: str) -> list[str]:
+def validate_readme_links(readme: Path, *filenames: str) -> list[str]:
     delivery_links = DELIVERABLE_LINK.findall(readme.read_text(encoding="utf-8"))
-    expected = {(html_name, html_name), (pptx_name, pptx_name)}
-    if set(delivery_links) != expected or len(delivery_links) != 2:
+    expected = {(name, name) for name in filenames}
+    if set(delivery_links) != expected or len(delivery_links) != len(expected):
         return [
             "README 交付件链接必须且只能精确指向 "
-            f"./{html_name} 与 ./{pptx_name}，且链接文字使用实际文件名"
+            + "、".join(f"./{name}" for name in filenames)
+            + "，且链接文字使用实际文件名"
         ]
     return []
 
@@ -146,12 +147,15 @@ def validate_report_directory(
     readmes = [path for path in readmes if path.name.casefold() == "readme.md"]
     html_files = deliverable_files(report_dir, ".html")
     pptx_files = deliverable_files(report_dir, ".pptx")
+    previews = deliverable_files(report_dir, ".png")
     if len(readmes) != 1:
         result.errors.append(f"要求恰有一个 README.md，实际为 {len(readmes)}")
     if len(html_files) != 1:
         result.errors.append(f"要求恰有一个 HTML，实际为 {len(html_files)}")
     if len(pptx_files) != 1:
         result.errors.append(f"要求恰有一个 PPTX，实际为 {len(pptx_files)}")
+    if len(previews) != 1:
+        result.errors.append(f"要求恰有一个 PPTX 预览 PNG，实际为 {len(previews)}")
     if len(html_files) != 1 or len(pptx_files) != 1:
         return result
 
@@ -167,6 +171,13 @@ def validate_report_directory(
 
     result.basename = html_file.stem
     result.errors.extend(basename_errors(result.basename, task_id))
+    preview_name = f"{result.basename}.png"
+    if len(previews) == 1:
+        if previews[0].name != preview_name:
+            result.errors.append(f"预览必须与 PPTX 同名：{preview_name}")
+        with previews[0].open("rb") as image:
+            if image.read(16) != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR":
+                result.errors.append(f"预览缺少 PNG 文件头：{previews[0].name}")
     if historical_basenames and result.basename.casefold() in historical_basenames:
         result.errors.append("主题短名与历史 CCN 交付件重名")
     if len(readmes) == 1:
@@ -175,7 +186,7 @@ def validate_report_directory(
             result.errors.append(
                 f"README 必须包含且只包含精确任务编号 {task_id}，实际为 {ids or '未找到'}"
             )
-        result.errors.extend(validate_readme_links(readmes[0], html_file.name, pptx_file.name))
+        result.errors.extend(validate_readme_links(readmes[0], html_file.name, pptx_file.name, preview_name))
     return result
 
 

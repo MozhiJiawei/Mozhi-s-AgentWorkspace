@@ -31,9 +31,11 @@ class ReviewWorkbookTests(unittest.TestCase):
         self.report.write_text('<html>actual report</html>', encoding='utf-8')
         with ZipFile(self.folder / 'Example.pptx', 'w') as archive:
             archive.writestr('ppt/slides/slide1.xml', '<slide/>')
+        (self.folder / 'Example.png').write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
         (self.folder / 'README.md').write_text(
             f'- 任务编号：TASK-1\n- 实际归档分类：{PRIMARY}/{CHILD}\n'
-            '- [Example.html](./Example.html)\n- [Example.pptx](./Example.pptx)\n', encoding='utf-8')
+            '- [Example.html](./Example.html)\n- [Example.pptx](./Example.pptx)\n'
+            '- [Example.png](./Example.png)\n', encoding='utf-8')
         self.tasks = self.root / 'tasks.json'
         review.write_json(self.tasks, [{'row_number': 167, 'task_id': 'TASK-1',
                                       'content': '原始主题\n详细正文', 'url': 'https://example.com/source', 'category': None}])
@@ -75,13 +77,14 @@ class ReviewWorkbookTests(unittest.TestCase):
         self.assertEqual(1, len(payload['rows']))
         self.assertIn('20260928-', payload['rows'][0][6])
         self.assertEqual('https://example.com/source', payload['rows'][0][3])
-        self.assertEqual(3, len(payload['evidence']))
+        self.assertEqual(4, len(payload['evidence']))
+        self.assertIn('Example.png', [item['name'] for item in payload['evidence']])
 
     def test_directory_contents_lists_actual_files_and_subdirectories(self):
         (self.folder / 'assets').mkdir()
         (self.folder / 'assets' / 'image.png').write_bytes(b'image')
         payload = self.snapshot()
-        self.assertEqual('assets/\nExample.html\nExample.pptx\nREADME.md', payload['rows'][0][7])
+        self.assertEqual('assets/\nExample.html\nExample.png\nExample.pptx\nREADME.md', payload['rows'][0][7])
 
     def test_pending_is_not_approval(self):
         payload = self.snapshot()

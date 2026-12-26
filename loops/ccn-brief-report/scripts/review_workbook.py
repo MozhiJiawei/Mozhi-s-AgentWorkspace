@@ -68,7 +68,8 @@ def collect(tasks_path: Path, ccn_root: Path) -> dict:
         rows.append([task['row_number'], task['task_id'], task['content'].splitlines()[0],
                      task['url'], category or '未指定（自动分类）', actual, folder.as_posix(),
                      directory_contents(folder)])
-        for filename in (f'{result.basename}.html', f'{result.basename}.pptx', 'README.md'):
+        for filename in (f'{result.basename}.html', f'{result.basename}.pptx',
+                         f'{result.basename}.png', 'README.md'):
             file = folder / filename
             data = file.read_bytes()
             if not data or data.startswith(b'version https://git-lfs.github.com/spec/v1'):
@@ -188,7 +189,7 @@ def cells(archive: ZipFile, sheet_index: int) -> dict[str, str | int | float]:
     return result
 
 
-def read_decisions(directory: Path, workbook_path: Path) -> dict:
+def verified_manifest(directory: Path) -> tuple[dict, str]:
     manifest_path = directory / 'manifest.json'
     payload = json.loads(manifest_path.read_text(encoding='utf-8'))
     if digest(Path(payload['tasks_path'])) != payload['tasks_sha256']:
@@ -200,9 +201,14 @@ def read_decisions(directory: Path, workbook_path: Path) -> dict:
         file = Path(item['path'])
         if not file.is_file() or digest(file) != item['sha256']:
             raise ValueError(f'交付件已变化，必须重新审阅：{file}')
+    return payload, digest(manifest_path)
+
+
+def read_decisions(directory: Path, workbook_path: Path) -> dict:
+    payload, manifest_hash = verified_manifest(directory)
     with ZipFile(workbook_path) as archive:
         main, choices = cells(archive, 1), cells(archive, 2)
-    if choices.get('I2') != digest(manifest_path):
+    if choices.get('I2') != manifest_hash:
         raise ValueError('审阅表不属于该批次快照')
     row = payload['approval_row']
     if main.get(f'B{row}') != '通过':
@@ -233,7 +239,7 @@ def read_decisions(directory: Path, workbook_path: Path) -> dict:
         decisions.append({'task_id': original[1], 'current_category': original[5],
                           'selected_category': selected, 'needs_move': selected != original[5],
                           'primary_only': '/' not in selected})
-    return {'manifest_sha256': digest(manifest_path), 'workbook_sha256': digest(workbook_path),
+    return {'manifest_sha256': manifest_hash, 'workbook_sha256': digest(workbook_path),
             'reviewer': main[f'B{row+1}'], 'review_date': main[f'B{row+2}'],
             'status': 'classification_changes_requested' if any(x['needs_move'] for x in decisions) else 'approved',
             'decisions': decisions}
