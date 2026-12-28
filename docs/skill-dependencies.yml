@@ -49,10 +49,10 @@ skills:
   html-report-gen:
     path: skills/html-report-gen
     dependency_review:
-      source_fingerprint: sha256:151fe2640b2d457059778e9841cb53db5a38405ce4fd2396cf56f2fbe6a8353b
-      reviewed_at: "2026-11-28"
+      source_fingerprint: sha256:2d103ad92b4e07164d8a6068b6c33a9bac23a0310b6627eba1ac32c0d7ede7dd
+      reviewed_at: "2026-12-28"
       reviewed_by: agent
-      note: The verifier uses the Python standard library to check bundled offline test fixtures, including the PNG bytes supplied through Git LFS. Report delivery requires browser testing and an independently delegated Humanizer-zh language review with no inherited context.
+      note: The offline fixture verifier uses the Python standard library and PNG files from Git LFS. Report generation requires browser testing and separate agents with fresh contexts for outlining and the pinned Humanizer-zh language review.
     windows:
       python_packages: []
       external:

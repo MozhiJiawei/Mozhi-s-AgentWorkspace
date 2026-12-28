@@ -41,10 +41,10 @@ skills:
       entry: docs/skills/html-report-gen/index.md
       skill_manifest: docs.manifest.yml
     docs_review:
-      source_fingerprint: sha256:faee0ee89d4f396d8eb70d31a023212b1c5c7262b465472204d121d4a7161fc7
-      reviewed_at: "2026-11-28"
+      source_fingerprint: sha256:569f0bd805d7abff10be693b8238feee381852160224bd504c9ecce4c4ee8e46
+      reviewed_at: "2026-12-28"
       reviewed_by: agent
-      note: 初始接入。子仓已有四个文档入口，能力展示、使用方式和架构概览为占位，依赖说明为骨架。运行方式以子仓 SKILL.md 为准。
+      note: 已复核独立大纲、双层标题、正文版式示例和前测验收标准。分点合并按需执行。子仓四个文档入口仍为骨架，使用方式见 SKILL.md。
 
   create-single-page-tech-report:
     path: skills/create-single-page-tech-report
