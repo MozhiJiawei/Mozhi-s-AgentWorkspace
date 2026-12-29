@@ -49,16 +49,17 @@ skills:
   html-report-gen:
     path: skills/html-report-gen
     dependency_review:
-      source_fingerprint: sha256:2d103ad92b4e07164d8a6068b6c33a9bac23a0310b6627eba1ac32c0d7ede7dd
-      reviewed_at: "2026-12-28"
+      source_fingerprint: sha256:d0f5d9852f2fa20f89590bc4ed47da4f15b42861e29caec79ececc4b02f34df4
+      reviewed_at: "2026-12-29"
       reviewed_by: agent
-      note: The offline fixture verifier uses the Python standard library and PNG files from Git LFS. Report generation requires browser testing and separate agents with fresh contexts for outlining and the pinned Humanizer-zh language review.
+      note: The local Figkit CSS and JS require only a modern browser. The optional check_figkit.py uses Playwright and Chromium. The fixture verifier uses the Python standard library and Git LFS images. Outlining and the pinned Humanizer-zh review require separate agents.
     windows:
       python_packages: []
       external:
         - Python 3 for the fixture verifier
         - Hydrated Git LFS PNG fixtures for the fixture verifier
         - Browser for opening and testing the generated report
+        - Optional Python Playwright and Chromium for scripts/check_figkit.py
         - Agent runtime supporting independent delegation and access to the pinned Humanizer-zh instructions
       verify:
         - python skills/html-report-gen/verify_dependencies.py
@@ -68,6 +69,7 @@ skills:
         - Python 3 for the fixture verifier
         - Hydrated Git LFS PNG fixtures for the fixture verifier
         - Browser for opening and testing the generated report
+        - Optional Python Playwright and Chromium for scripts/check_figkit.py
         - Agent runtime supporting independent delegation and access to the pinned Humanizer-zh instructions
       verify:
         - python skills/html-report-gen/verify_dependencies.py

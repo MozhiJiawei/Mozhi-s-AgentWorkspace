@@ -41,10 +41,10 @@ skills:
       entry: docs/skills/html-report-gen/index.md
       skill_manifest: docs.manifest.yml
     docs_review:
-      source_fingerprint: sha256:569f0bd805d7abff10be693b8238feee381852160224bd504c9ecce4c4ee8e46
-      reviewed_at: "2026-12-28"
+      source_fingerprint: sha256:aa9743467166738d13bb5842e8e0ee15d0223ef97dfea260992a77781319688f
+      reviewed_at: "2026-12-29"
       reviewed_by: agent
-      note: 已复核独立大纲、双层标题、正文版式示例和前测验收标准。分点合并按需执行。子仓四个文档入口仍为骨架，使用方式见 SKILL.md。
+      note: 已复核 Figkit 绘图接口、本地资源、连续拖动示例与可选浏览器检查，更新子仓四个文档入口。
 
   create-single-page-tech-report:
     path: skills/create-single-page-tech-report
